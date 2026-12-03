@@ -12,11 +12,12 @@ class Matricula extends Model
     protected $fillable = [
         'alumno_id',
         'grupo_id',
+        'pagador_type',
+        'pagador_id',
         'fecha_matricula',
         'estado',
-        'familiar_pagador_id',
         'odoo_invoice_id',
-        'estado_sincronizacion'
+        'estado_sincronizacion',
     ];
 
     public function alumno()

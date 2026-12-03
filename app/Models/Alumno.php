@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Familiar;
-use Illuminate\Database\Eloquent\Builder;
 
 class Alumno extends Model
 {
@@ -13,7 +12,8 @@ class Alumno extends Model
 
     protected $fillable = [
         'usuario_id',
-        'fecha_nacimiento'
+        'fecha_nacimiento',
+        'odoo_partner_id',
     ];
 
     public function usuario()
@@ -49,11 +49,11 @@ class Alumno extends Model
     {
         return $q
             // 1. Está vinculado a este familiar
-            ->whereHas('familiares', fn($v) => $v->where('familiares.id', $familiar->id))
+            ->whereHas('familiares', fn ($v) => $v->where('familiares.id', $familiar->id))
             // 2. Es menor de edad, o es mayor y este familiar está autorizado
             ->where(function ($w) use ($familiar) {
                 $w->where('fecha_nacimiento', '>', now()->subYears(18)->toDateString())
-                    ->orWhereHas('familiares', fn($v) => $v
+                    ->orWhereHas('familiares', fn ($v) => $v
                         ->where('familiares.id', $familiar->id)
                         ->where('alumno_familiar.autoriza_acceso', true));
             });

@@ -1,6 +1,6 @@
 <script setup>
-import { ref, computed } from 'vue'
-import AdminDashboard from './components/AdminDashboard.vue'
+import { ref, computed, onMounted } from 'vue'
+import AdminDashboard from './AdminDashboard.vue'
 import ProfesorDashboard from './ProfesorDashboard.vue';
 import AlumnoDashboard from './AlumnoDashboard.vue';
 import FamiliarDashboard from './FamiliarDashboard.vue';
@@ -15,17 +15,18 @@ const mostrarPassword = ref(false);
 const cargando = ref(false);
 const error = ref('');
 const usuario = ref(null)
+const usuarioAutenticado = computed(() => usuario.value)
 
 const formularioValido = computed(() => {
-    return password.value.length >= 8;
+    return username.value.trim().length > 0 && password.value.length >= 8;
 })
 
 const rolUsuario = computed(() => {
     return (usuario.value?.rol || '').toString().trim().toLowerCase();
 })
 
-const dashBoardActual = computed(() => {
-    switch (rolUsuario) {
+const dashboardActual = computed(() => {
+    switch (rolUsuario.value) {
         case 'secretaria':
             return AdminDashboard
         case 'profesor':
@@ -40,6 +41,44 @@ const dashBoardActual = computed(() => {
 function obtenerToken() {
     return localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
 }
+
+function limpiarToken() {
+    localStorage.removeItem('auth_token');
+    sessionStorage.removeItem('auth_token');
+}
+
+async function restaurarSesion() {
+    const token = obtenerToken();
+
+    if (!token) {
+        return;
+    }
+
+    try {
+        const respuesta = await fetch(`${API_URL}/usuario`, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (respuesta.status === 401) {
+            limpiarToken();
+            return;
+        }
+
+        if (!respuesta.ok) {
+            throw new Error('No se pudo comprobar la sesión guardada.');
+        }
+
+        usuario.value = await respuesta.json();
+    }
+    catch (err) {
+        error.value = err.message || 'No se pudo conectar con Laravel';
+    }
+}
+
+onMounted(restaurarSesion);
 
 async function iniciarSesion() {
     error.value = '';
@@ -102,8 +141,7 @@ async function cerrarSesion() {
         }
     }
     finally {
-        localStorage.removeItem('auth_token');
-        sessionStorage.removeItem('auth_token');
+        limpiarToken();
         usuario.value = null;
         password.value = '';
     }
@@ -137,7 +175,7 @@ async function cerrarSesion() {
           <label for="usuario" class="etiqueta">Usuario:</label>
           <input
             id="usuario"
-            v-model="usuarioInput"
+            v-model="username"
             type="text"
             class="form-control input-pildora"
             autocomplete="username"

@@ -40,3 +40,12 @@ Asegúrate de tener instalado en tu entorno de desarrollo:
    ```bash
    git clone [https://github.com/tu-usuario/level-up-academy.git](https://github.com/tu-usuario/level-up-academy.git)
    cd level-up-academy
+   ```
+
+### Conexión con Odoo
+
+Configura en el `.env` del servidor `ODOO_HOST`, `ODOO_DATABASE`, `ODOO_USERNAME` y `ODOO_PASSWORD` con los datos de un usuario de integración. `ODOO_HOST` debe ser la URL de Odoo, incluido el puerto cuando corresponda. Mantén `ODOO_SSL_VERIFY=true` en producción y ejecuta `php artisan config:clear` después de cambiar la configuración.
+
+El usuario de Odoo necesita permisos para leer y crear contactos (`res.partner`), productos (`product.product`) y facturas (`account.move`). Al crear una matrícula, LevelUp busca el contacto por su correo; si no existe, lo crea y guarda su ID en el perfil pagador. Después busca un único producto cuyo nombre coincida exactamente con el curso y usa su `list_price` para crear una factura en borrador. El ID de la factura queda guardado en `matriculas.odoo_invoice_id`. Si falla la sincronización, la matrícula local queda marcada con `estado_sincronizacion=false`.
+
+El endpoint `POST /matriculas` recibe `alumno_id`, `grupo_id`, `pagador_type` (`Alumno` o `Familiar`) y `pagador_id`. El pagador alumno debe ser el propio alumno matriculado. Asegúrate de que cada curso tenga un nombre que coincida exactamente con un único producto de Odoo.

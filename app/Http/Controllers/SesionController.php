@@ -12,7 +12,14 @@ class SesionController extends Controller
      */
     public function index()
     {
-        //
+        $this->authorize('viewAny', Sesion::class);
+
+        $sesiones = Sesion::all();
+
+        return response()->json([
+            'success' => true,
+            'data' => $sesiones,
+        ]);
     }
 
     /**

@@ -2,15 +2,13 @@
 
 namespace App\Policies;
 
-use App\Models\User;
+use App\Models\Usuario;
+use App\Rol;
 
 class MatriculaPolicy
 {
-    /**
-     * Create a new policy instance.
-     */
-    public function __construct()
+    public function create(Usuario $user): bool
     {
-        //
+        return $user->rol === Rol::Secretaria->value;
     }
 }

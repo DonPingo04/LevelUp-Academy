@@ -15,17 +15,16 @@ class UsuarioResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'                    => $this->id,
-            'nombre'                => $this->nombre,
-            'apellidos'             => $this->apellidos,
-            'username'              => $this->username,
-            'email'                 => $this->email,
-            'telefono'              => $this->telefono,
-            'password'              => $this->password,
-            'rol'                   => $this->rol,
-            'tipo_documento'        => $this->tipo_documento,
-            'documento_identidad'   => $this->documento_identidad,
-            'activo'                => $this->activo
+            'id' => $this->id,
+            'nombre' => $this->nombre,
+            'apellidos' => $this->apellidos,
+            'username' => $this->username,
+            'email' => $this->email,
+            'telefono' => $this->telefono,
+            'rol' => $this->rol,
+            'tipo_documento' => $this->tipo_documento,
+            'documento_identidad' => $this->documento_identidad,
+            'activo' => $this->activo,
         ];
     }
 }

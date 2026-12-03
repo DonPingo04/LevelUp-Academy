@@ -2,14 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Console\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class Usuario extends Model
+class Usuario extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
@@ -29,8 +27,16 @@ class Usuario extends Model
     ];
 
     protected $hidden = [
-        'password'
+        'password',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'activo' => 'boolean',
+            'password' => 'hashed',
+        ];
+    }
 
     public function alumnos()
     {
@@ -46,6 +52,4 @@ class Usuario extends Model
     {
         return $this->hasOne(Profesor::class, 'usuario_id');
     }
-    
-    
 }
