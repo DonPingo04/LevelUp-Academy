@@ -3,143 +3,137 @@
 namespace App\Http\Controllers;
 
 use App\Models\Alumno;
-use App\Models\Usuario;
 use App\Rol;
+use App\Services\AlumnoService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AlumnoController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Alumno::class);
 
         $user = $request->user();
 
-        $alumnos = match ($user->rol)
-        {
+        $alumnos = match ($user->rol) {
             Rol::Secretaria => Alumno::with('usuario')->get(),
-            Rol::Profesor   => Alumno::with('usuario')->deProfesor($user->id)->get(),
-            Rol::Familiar   => Alumno::with('usuario')->deFamiliar($user->id)->get(),
+            Rol::Profesor => Alumno::with('usuario')->deProfesor($user->id)->get(),
+            Rol::Familiar => Alumno::with('usuario')->deFamiliar($user->id)->get(),
         };
 
-        return response()-> json([
+        return response()->json([
             'success' => true,
-            'data' => $alumnos
+            'data' => $alumnos,
         ], 200);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request, AlumnoService $alumnoService): JsonResponse
     {
         $this->authorize('create', Alumno::class);
 
         $validated = $request->validate([
-            'nombre'              => 'required|string',
-            'apellidos'           => 'required|string',
-            'username'            => 'required|string|unique:usuarios,username',
-            'email'               => 'required|email|unique:usuarios,email',
-            'telefono'            => 'nullable|string',
-            'password'            => 'required|string|min:8',
-            'rol'                 => 'required|in:alumno,profesor,admin',
-            'tipo_documento'      => 'required|string',
+            'nombre' => 'required|string',
+            'apellidos' => 'required|string',
+            'username' => 'required|string|unique:usuarios,username',
+            'email' => 'required|email|unique:usuarios,email',
+            'telefono' => 'nullable|string',
+            'password' => 'required|string|min:8',
+            'tipo_documento' => 'required|string',
             'documento_identidad' => 'required|string',
-            'fecha_nacimiento'    => 'required|date|before:2017-01-01',
+            'fecha_nacimiento' => 'required|date|before:2017-01-01',
         ]);
 
-        $alumno = DB::transaction(function() use ($validated){
-            $usuario = Usuario::create([
-                'nombre'              => $validated['nombre'],
-                'apellidos'           => $validated['apellidos'],
-                'username'            => $validated['username'],
-                'email'               => $validated['email'],
-                'telefono'            => $validated['telefono'] ?? null,
-                'password'            => bcrypt($validated['password']),
-                'rol'                 => 'alumno',
-                'tipo_documento'      => $validated['tipo_documento'],
-                'documento_identidad' => $validated['documento_identidad'],
-            ]);
+        $alumno = $alumnoService->createAlumno($validated);
 
-            return Alumno::create([
-                'usuario_id'       => $usuario->id,
-                'fecha_nacimiento' => $validated['fecha_naciemiento'],
-            ]);
-        });
+        return response()->json([
+            'success' => true,
+            'data' => $alumno,
+        ], 201);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Alumno $alumno)
+    public function show(Alumno $alumno): JsonResponse
     {
-        $this->authorize('view', $alumno);    
+        $this->authorize('view', $alumno);
 
         $alumno->load('usuario');
 
         return response()->json([
             'success' => true,
-            'data'    => $alumno
+            'data' => $alumno,
         ], 200);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Alumno $alumno)
-    {
+    public function update(
+        Request $request,
+        Alumno $alumno,
+        AlumnoService $alumnoService
+    ): JsonResponse {
         $this->authorize('update', $alumno);
 
+        $usernameRule = Rule::unique('usuarios', 'username');
+        $emailRule = Rule::unique('usuarios', 'email');
+
+        if ($alumno->usuario !== null) {
+            $usernameRule->ignore($alumno->usuario);
+            $emailRule->ignore($alumno->usuario);
+        }
+
         $validated = $request->validate([
-            'nombre'              => 'required|string',
-            'apellidos'           => 'required|string',
-            'username'            => 'required|string|unique:usuarios,username',
-            'email'               => 'required|email|unique:usuarios,email',
-            'telefono'            => 'nullable|string',
-            'password'            => 'required|string|min:8',
-            'rol'                 => 'required|in:alumno,profesor,admin',
-            'tipo_documento'      => 'required|string',
-            'documento_identidad' => 'required|string',
-            'fecha_nacimiento'    => 'required|date|before:2017-01-01',
+            'nombre' => ['sometimes', 'required', 'string'],
+            'apellidos' => ['sometimes', 'required', 'string'],
+            'username' => [
+                'sometimes',
+                'required',
+                'string',
+                $usernameRule,
+            ],
+            'email' => [
+                'sometimes',
+                'required',
+                'email',
+                $emailRule,
+            ],
+            'telefono' => ['sometimes', 'nullable', 'string'],
+            'password' => ['sometimes', 'required', 'string', 'min:8'],
+            'tipo_documento' => ['sometimes', 'required', 'string'],
+            'documento_identidad' => ['sometimes', 'required', 'string'],
+            'fecha_nacimiento' => ['sometimes', 'required', 'date', 'before:2017-01-01'],
         ]);
 
-        if(isset($validated['password']))
-        {
-            $validated['pasword'] = bcrypt($validated['password']);
-        }
-
-        $alumno->usuario->update($validated);
-
-        if(isset($validated['password']))
-        {
-            $alumno->update(['fecha_nacimiento' => $validated['fecha_nacimiento']]);
-        }
+        $alumno = $alumnoService->updateAlumno($alumno, $validated);
 
         return response()->json([
-            'success' => true, 
-            'data'    => $alumno->load('usuario')
+            'success' => true,
+            'data' => $alumno->load('usuario'),
         ], 200);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Alumno $alumno)
+    public function destroy(Alumno $alumno, AlumnoService $alumnoService): JsonResponse
     {
         $this->authorize('delete', $alumno);
 
-        DB::transaction(function () use ($alumno){
-            $alumno->usuario->delete();
-            $alumno->delete();
-        });
+        $alumnoService->deleteAlumno($alumno);
 
         return response()->json([
             'success' => true,
-            'mensaje' => 'Alumno eliminado correctamente.' 
+            'mensaje' => 'Alumno eliminado correctamente.',
         ]);
     }
 }
