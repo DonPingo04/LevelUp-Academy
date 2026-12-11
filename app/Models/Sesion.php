@@ -9,6 +9,8 @@ class Sesion extends Model
 {
     use HasFactory;
 
+    protected $table = 'sesiones';
+
     protected $fillable = [
         'grupo_id',
         'aula_id',

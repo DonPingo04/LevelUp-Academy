@@ -9,6 +9,8 @@ class Periodo extends Model
 {
     use HasFactory;
 
+    protected $table = 'periodos';
+
     protected $fillable = [
         'nombre',
         'fecha_inicio',

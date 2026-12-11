@@ -11,6 +11,8 @@ class Asistencia extends Model
 {
     use HasFactory;
 
+    protected $table = 'asistencias';
+
     protected $fillable = [
         'sesion_id',
         'matricula_id',

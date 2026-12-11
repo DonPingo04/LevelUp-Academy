@@ -2,6 +2,8 @@
 import { ref, computed, onMounted } from 'vue';
 import api from '../../api/axios';
 import AsideMenu from '../AsideMenu.vue';
+import { useRouter } from 'vue-router';
+import Header from '../Header.vue';
 const props = defineProps({
     usuario: {
         type: Object,
@@ -43,9 +45,8 @@ async function obtenerAvisos() {
 </script>
 
 <template>
-    <aside>
-        <AsideMenu titulo="Resumen" />
-    </aside>
+    <Header :usuario="usuario" />
+    <AsideMenu />
     <div class="dashboard-container">
         <h1>Este es tu resumen de hoy, {{ usuario.nombre }}</h1>
         <div class="card bg-#063737 border-radius-10 p-3">

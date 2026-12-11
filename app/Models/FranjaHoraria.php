@@ -9,6 +9,8 @@ class FranjaHoraria extends Model
 {
     use HasFactory;
 
+    protected $table = 'franjas_horarias';
+
     protected $fillable = [
         'grupo_id',
         'aula_id',

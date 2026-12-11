@@ -1,5 +1,8 @@
 <script setup>
 import api from '../../api/axios';
+import { ref, computed, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+const router = useRouter();
 const props = defineProps({
     usuario: {
         type: Object,

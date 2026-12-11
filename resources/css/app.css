@@ -7,3 +7,472 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* ===== 1. Tokens (cambia aquí los colores y se actualiza todo) ===== */
+:root {
+    --fondo: #111827;
+    /* zona de contenido */
+    --superficie: #1E293B;
+    /* aside, tarjetas, menús */
+    --borde: #334155;
+    --texto: #E5E7EB;
+    --texto-suave: #9CA3AF;
+    /* comprobar contraste ≥ 4,5:1 */
+    --acento: #2563EB;
+    /* botón principal, enlaces, activo */
+    --acento-hover: #1D4ED8;
+    --peligro: #B91C1C;
+    --campo-fondo: #E5E7EB;
+    /* tus campos son gris claro */
+    --campo-texto: #111827;
+
+    --ok: #4ADE80;
+    --aviso: #FBBF24;
+    --error: #F87171;
+
+    --degradado: linear-gradient(90deg, #1D4ED8, #6D28D9);
+    /* barra superior */
+    --radio: 12px;
+    --radio-pildora: 999px;
+    --alto-barra: 72px;
+    --ancho-aside: 240px;
+    --alto-tactil: 44px;
+
+    /* Puente con Bootstrap */
+    --bs-body-bg: var(--fondo);
+    --bs-body-color: var(--texto);
+    --bs-border-color: var(--borde);
+    --bs-link-color: #93C5FD;
+}
+
+/* ===== 2. Base ===== */
+body {
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: Inter, system-ui, sans-serif;
+}
+
+h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+/* sin cursiva */
+h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+/* Foco visible: criterio de accesibilidad (WCAG 2.4.7) */
+:focus-visible {
+    outline: 2px solid #60A5FA;
+    outline-offset: 2px;
+}
+
+/* Enlace para saltar al contenido */
+.saltar {
+    position: absolute;
+    left: -9999px;
+}
+
+.saltar:focus {
+    left: 8px;
+    top: 8px;
+    z-index: 2000;
+    background: var(--superficie);
+    padding: .75rem 1rem;
+    border-radius: 8px;
+}
+
+/* ===== 3. Esqueleto: barra superior + aside + contenido ===== */
+.app {
+    display: grid;
+    min-height: 100vh;
+    grid-template-columns: var(--ancho-aside) 1fr;
+    grid-template-rows: var(--alto-barra) 1fr;
+    grid-template-areas: "barra barra" "aside principal";
+}
+
+.barra {
+    grid-area: barra;
+    background: var(--degradado);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+}
+
+.barra__logo {
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+.aside {
+    grid-area: aside;
+    background: var(--superficie);
+    padding: 1rem 0;
+    overflow-y: auto;
+}
+
+.principal {
+    grid-area: principal;
+    padding: 1.5rem;
+    min-width: 0;
+}
+
+/* Navegación lateral */
+.nav-lateral {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-lateral a,
+.nav-lateral button {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    width: 100%;
+    min-height: var(--alto-tactil);
+    padding: .5rem 1.25rem;
+    color: var(--texto);
+    background: none;
+    border: 0;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nav-lateral a:hover,
+.nav-lateral button:hover {
+    background: var(--borde);
+}
+
+.nav-lateral a[aria-current="page"] {
+    /* opción activa: más que color */
+    background: rgba(37, 99, 235, .25);
+    border-left: 4px solid var(--acento);
+    font-weight: 600;
+}
+
+.nav-lateral .subnivel a {
+    padding-left: 2.75rem;
+}
+
+.nav-lateral__etiqueta {
+    color: var(--texto-suave);
+    font-size: .75rem;
+    text-transform: uppercase;
+    padding: 1rem 1.25rem .25rem;
+}
+
+/* ===== 4. Tarjetas ===== */
+.tarjeta {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.tarjeta__cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: .75rem;
+}
+
+/* ===== 5. Botones (pastilla, como en el prototipo) ===== */
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: var(--alto-tactil);
+    padding: 0 1.25rem;
+    border-radius: var(--radio-pildora);
+    border: 2px solid transparent;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.boton--primario {
+    background: var(--acento);
+    color: #fff;
+}
+
+.boton--primario:hover {
+    background: var(--acento-hover);
+}
+
+.boton--secundario {
+    background: transparent;
+    color: var(--texto);
+    border-color: var(--texto-suave);
+}
+
+.boton--secundario:hover {
+    background: var(--borde);
+}
+
+.boton--peligro {
+    background: var(--peligro);
+    color: #fff;
+}
+
+.boton:disabled,
+.boton[aria-disabled="true"] {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* ===== 6. Formularios ===== */
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    margin-bottom: 1rem;
+}
+
+.campo label {
+    font-size: .95rem;
+}
+
+.campo .opcional {
+    color: var(--texto-suave);
+    font-size: .85rem;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+    min-height: var(--alto-tactil);
+    padding: 0 1rem;
+    font-size: 1rem;
+    /* 16 px: evita el zoom en móvil */
+    background: var(--campo-fondo);
+    color: var(--campo-texto);
+    border: 2px solid transparent;
+    border-radius: var(--radio-pildora);
+}
+
+.campo textarea {
+    border-radius: var(--radio);
+    padding: .75rem 1rem;
+}
+
+.campo input[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+.campo__ayuda {
+    color: var(--texto-suave);
+    font-size: .85rem;
+}
+
+.campo__error {
+    color: var(--error);
+    font-size: .9rem;
+}
+
+/* texto con icono, no solo color */
+
+.formulario {
+    max-width: 760px;
+    display: grid;
+    gap: 0 1.5rem;
+    grid-template-columns: 1fr 1fr;
+}
+
+.formulario .completo {
+    grid-column: 1 / -1;
+}
+
+.formulario__acciones {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: .75rem;
+    margin-top: .5rem;
+}
+
+/* ===== 7. Tablas y estados ===== */
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+    padding: .65rem .85rem;
+    border-bottom: 1px solid var(--borde);
+    text-align: left;
+}
+
+.tabla th {
+    color: var(--texto-suave);
+    font-weight: 600;
+}
+
+.tabla tbody tr:hover {
+    background: rgba(255, 255, 255, .04);
+}
+
+.estado {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-weight: 500;
+}
+
+.estado--ok {
+    color: var(--ok);
+}
+
+.estado--aviso {
+    color: var(--aviso);
+}
+
+.estado--error {
+    color: var(--error);
+}
+
+/* Pon siempre icono + texto dentro, por ejemplo: <span class="estado estado--ok">✓ Activo</span> */
+
+/* ===== 8. Menú de usuario ===== */
+.menu-usuario {
+    position: relative;
+}
+
+.menu-usuario__boton {
+    background: #D9D9D9;
+    border: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    padding: 0;
+}
+
+.menu-usuario__lista {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    min-width: 190px;
+    padding: 8px;
+    list-style: none;
+    margin: 0;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    z-index: 1000;
+}
+
+.menu-usuario__lista a,
+.menu-usuario__lista button {
+    display: block;
+    width: 100%;
+    min-height: var(--alto-tactil);
+    padding: .6rem .75rem;
+    text-align: left;
+    color: var(--texto);
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.menu-usuario__lista a:hover,
+.menu-usuario__lista button:hover {
+    background: var(--borde);
+}
+
+/* ===== 9. Footer ===== */
+.pie {
+    grid-column: 1 / -1;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--borde);
+    color: var(--texto-suave);
+    font-size: .85rem;
+}
+
+/* ===== 10. Responsive ===== */
+@media (max-width: 991.98px) {
+
+    /* tablet y móvil: el aside pasa a panel */
+    .app {
+        grid-template-columns: 1fr;
+        grid-template-areas: "barra" "principal";
+    }
+
+    .aside {
+        position: fixed;
+        top: var(--alto-barra);
+        bottom: 0;
+        left: 0;
+        width: min(85vw, 300px);
+        transform: translateX(-100%);
+        transition: transform .2s;
+        z-index: 900;
+    }
+
+    .aside.abierto {
+        transform: translateX(0);
+    }
+
+    .principal {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+
+    /* móvil */
+    .formulario {
+        grid-template-columns: 1fr;
+    }
+
+    /* una columna */
+    .formulario__acciones {
+        flex-direction: column-reverse;
+    }
+
+    .formulario__acciones .boton {
+        width: 100%;
+    }
+
+    /* Tabla → tarjetas: usa <td data-label="Alumno"> en cada celda */
+    .tabla--tarjetas thead {
+        position: absolute;
+        left: -9999px;
+    }
+
+    .tabla--tarjetas tr {
+        display: block;
+        background: var(--superficie);
+        border: 1px solid var(--borde);
+        border-radius: var(--radio);
+        margin-bottom: .85rem;
+        padding: .5rem;
+    }
+
+    .tabla--tarjetas td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        border: 0;
+    }
+
+    .tabla--tarjetas td::before {
+        content: attr(data-label);
+        color: var(--texto-suave);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}

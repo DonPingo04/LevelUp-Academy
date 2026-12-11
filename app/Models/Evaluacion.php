@@ -25,4 +25,19 @@ class Evaluacion extends Model
     {
         return $this->belongsTo(Grupo::class, 'grupo_id');
     }
+
+    public function scopePorGrupo($query, $grupoId)
+    {
+        return $query->where('grupo_id', $grupoId);
+    }
+
+    public function scopePublicadas($query)
+    {
+        return $query->where('publicada', true);
+    }
+
+    public function scopeNoPublicadas($query)
+    {
+        return $query->where('publicada', false);
+    }
 }

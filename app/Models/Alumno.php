@@ -10,6 +10,8 @@ class Alumno extends Model
 {
     use HasFactory;
 
+    protected $table = 'alumnos';
+
     protected $fillable = [
         'usuario_id',
         'fecha_nacimiento',

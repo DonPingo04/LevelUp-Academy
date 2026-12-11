@@ -9,6 +9,8 @@ class Matricula extends Model
 {
     use HasFactory;
 
+    protected $table = 'matriculas';
+
     protected $fillable = [
         'alumno_id',
         'grupo_id',
