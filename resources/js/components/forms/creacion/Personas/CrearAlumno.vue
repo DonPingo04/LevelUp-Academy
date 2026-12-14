@@ -36,7 +36,6 @@ if (formularioValido.value) {
         console.error('Error al crear el alumno:', error);
     }
 }
-
 </script>
 
 <template>
@@ -67,10 +66,8 @@ if (formularioValido.value) {
                 <input type="text" id="username" name="username" v-model="username" class="form-control" required>
             </div>
 
-            <button type="submit" class="btn btn-primary">Crear
-                Alumno</button>
-            <button type="reset"
-                class="btn btn-secondary">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Crear Alumno</button>
+            <button type="reset" class="btn btn-secondary">Cancelar</button>
         </form>
     </section>
 </template>
