@@ -1,15 +1,18 @@
-@import 'tailwindcss';
+/* =====================================================================
+   Level Up Academy · estilos propios sobre Bootstrap 5.3
+   Orden de carga (resources/js/app.js):
+     import 'bootstrap/dist/css/bootstrap.min.css'
+     import '../css/app.css'
+   Y en la vista Blade: <html lang="es" data-bs-theme="dark">
+   Los colores están aproximados a partir de las capturas: ajústalos en
+   Figma (Inspect) y cámbialos SOLO en la sección 1.
+   ===================================================================== */
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-}
-
-/* ===== 1. Tokens (cambia aquí los colores y se actualiza todo) ===== */
-:root {
+/* ===== 1. Tokens (único sitio donde se cambian colores y medidas) ===== */
+:root,
+[data-bs-theme="dark"] {
+    /* Paleta */
     --fondo: #111827;
     /* zona de contenido */
     --superficie: #1E293B;
@@ -17,39 +20,48 @@
     --borde: #334155;
     --texto: #E5E7EB;
     --texto-suave: #9CA3AF;
-    /* comprobar contraste ≥ 4,5:1 */
+    /* medir contraste: mínimo 4,5:1 sobre --superficie */
     --acento: #2563EB;
-    /* botón principal, enlaces, activo */
+    /* botón principal, activo, enlaces */
     --acento-hover: #1D4ED8;
     --peligro: #B91C1C;
     --campo-fondo: #E5E7EB;
-    /* tus campos son gris claro */
+    /* campos claros, como en el prototipo */
     --campo-texto: #111827;
+    --foco: #60A5FA;
 
+    /* Estados (siempre con icono y texto, nunca solo color) */
     --ok: #4ADE80;
     --aviso: #FBBF24;
     --error: #F87171;
 
-    --degradado: linear-gradient(90deg, #1D4ED8, #6D28D9);
-    /* barra superior */
+    /* Barra superior */
+    --degradado: linear-gradient(90deg, #1D4ED8 0%, #6D28D9 100%);
+
+    /* Medidas */
     --radio: 12px;
     --radio-pildora: 999px;
     --alto-barra: 72px;
     --ancho-aside: 240px;
     --alto-tactil: 44px;
 
-    /* Puente con Bootstrap */
+    /* Puente con Bootstrap: sus componentes heredan la paleta */
     --bs-body-bg: var(--fondo);
     --bs-body-color: var(--texto);
     --bs-border-color: var(--borde);
+    --bs-secondary-color: var(--texto-suave);
     --bs-link-color: #93C5FD;
+    --bs-link-hover-color: #BFDBFE;
+    --bs-font-sans-serif: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bs-form-invalid-color: var(--error);
+    --bs-form-invalid-border-color: var(--error);
 }
+
 
 /* ===== 2. Base ===== */
 body {
     background: var(--fondo);
     color: var(--texto);
-    font-family: Inter, system-ui, sans-serif;
 }
 
 h1 {
@@ -58,55 +70,82 @@ h1 {
     margin-bottom: 1rem;
 }
 
-/* sin cursiva */
 h2 {
     font-size: 1.15rem;
     font-weight: 600;
 }
 
-/* Foco visible: criterio de accesibilidad (WCAG 2.4.7) */
+/* Foco visible en todo (WCAG 2.4.7) */
 :focus-visible {
-    outline: 2px solid #60A5FA;
+    outline: 2px solid var(--foco);
     outline-offset: 2px;
 }
 
-/* Enlace para saltar al contenido */
+/* Enlace "Saltar al contenido" (WCAG 2.4.1) */
 .saltar {
     position: absolute;
     left: -9999px;
+    top: 0;
 }
 
 .saltar:focus {
     left: 8px;
     top: 8px;
     z-index: 2000;
-    background: var(--superficie);
     padding: .75rem 1rem;
     border-radius: 8px;
+    background: var(--superficie);
+    color: var(--texto);
 }
+
+/* Utilidad para texto solo para lectores de pantalla (Bootstrap ya trae .visually-hidden) */
+
 
 /* ===== 3. Esqueleto: barra superior + aside + contenido ===== */
 .app {
     display: grid;
     min-height: 100vh;
-    grid-template-columns: var(--ancho-aside) 1fr;
-    grid-template-rows: var(--alto-barra) 1fr;
-    grid-template-areas: "barra barra" "aside principal";
+    grid-template-columns: var(--ancho-aside) minmax(0, 1fr);
+    grid-template-rows: var(--alto-barra) 1fr auto;
+    grid-template-areas:
+        "barra     barra"
+        "aside     principal"
+        "pie       pie";
 }
 
 .barra {
     grid-area: barra;
-    background: var(--degradado);
-    color: #fff;
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 1.5rem;
+    background: var(--degradado);
+    color: #fff;
 }
 
 .barra__logo {
     font-size: 1.25rem;
     font-weight: 500;
+    color: inherit;
+    text-decoration: none;
+}
+
+.barra__izq {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Botón hamburguesa (solo tablet y móvil) */
+.barra__hamburguesa {
+    display: none;
+    width: var(--alto-tactil);
+    height: var(--alto-tactil);
+    background: none;
+    border: 0;
+    color: #fff;
+    font-size: 1.75rem;
+    line-height: 1;
 }
 
 .aside {
@@ -122,7 +161,20 @@ h2 {
     min-width: 0;
 }
 
-/* Navegación lateral */
+.pie {
+    grid-area: pie;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--borde);
+    color: var(--texto-suave);
+    font-size: .85rem;
+}
+
+.pie a {
+    color: var(--texto-suave);
+}
+
+
+/* ===== 4. Navegación lateral (con grupos desplegables) ===== */
 .nav-lateral {
     list-style: none;
     margin: 0;
@@ -137,9 +189,10 @@ h2 {
     width: 100%;
     min-height: var(--alto-tactil);
     padding: .5rem 1.25rem;
-    color: var(--texto);
     background: none;
     border: 0;
+    border-left: 4px solid transparent;
+    color: var(--texto);
     text-align: left;
     text-decoration: none;
     cursor: pointer;
@@ -150,176 +203,228 @@ h2 {
     background: var(--borde);
 }
 
+/* Opción actual: no depende solo del color (barra lateral + negrita) */
 .nav-lateral a[aria-current="page"] {
-    /* opción activa: más que color */
     background: rgba(37, 99, 235, .25);
-    border-left: 4px solid var(--acento);
+    border-left-color: var(--acento);
     font-weight: 600;
+}
+
+/* Grupo desplegable: <button aria-expanded="true|false"> + <ul class="subnivel"> */
+.nav-lateral button[aria-expanded]::after {
+    content: "";
+    margin-left: auto;
+    width: .55rem;
+    height: .55rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform .15s;
+}
+
+.nav-lateral button[aria-expanded="true"]::after {
+    transform: rotate(-135deg);
+}
+
+.nav-lateral .subnivel {
+    list-style: none;
+    margin: 0;
+    padding: 0;
 }
 
 .nav-lateral .subnivel a {
     padding-left: 2.75rem;
 }
 
+/* Etiqueta pequeña (p. ej. "Ampliación") */
 .nav-lateral__etiqueta {
-    color: var(--texto-suave);
-    font-size: .75rem;
-    text-transform: uppercase;
     padding: 1rem 1.25rem .25rem;
+    color: var(--texto-suave);
+    font-size: .8rem;
 }
 
-/* ===== 4. Tarjetas ===== */
-.tarjeta {
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: var(--radio);
-    padding: 1.25rem;
-    margin-bottom: 1.25rem;
+/* Velo detrás del panel lateral en móvil y tablet */
+.velo {
+    display: none;
 }
 
-.tarjeta__cabecera {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: .75rem;
-}
 
-/* ===== 5. Botones (pastilla, como en el prototipo) ===== */
-.boton {
+/* ===== 5. Botones (Bootstrap + forma y colores propios) ===== */
+.btn {
+    --bs-btn-border-radius: var(--radio-pildora);
+    --bs-btn-padding-x: 1.25rem;
+    --bs-btn-font-weight: 500;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: .5rem;
     min-height: var(--alto-tactil);
-    padding: 0 1.25rem;
-    border-radius: var(--radio-pildora);
-    border: 2px solid transparent;
-    font-weight: 500;
-    cursor: pointer;
-    text-decoration: none;
 }
 
-.boton--primario {
-    background: var(--acento);
-    color: #fff;
+/* Principal: la acción más importante de la pantalla (una por pantalla) */
+.btn-primary {
+    --bs-btn-bg: var(--acento);
+    --bs-btn-border-color: var(--acento);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-bg: var(--acento-hover);
+    --bs-btn-hover-border-color: var(--acento-hover);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--acento-hover);
+    --bs-btn-active-border-color: var(--acento-hover);
+    --bs-btn-disabled-bg: var(--acento);
+    --bs-btn-disabled-border-color: var(--acento);
 }
 
-.boton--primario:hover {
-    background: var(--acento-hover);
+/* Secundario: cancelar, ver ficha, volver */
+.btn-outline-secondary {
+    --bs-btn-color: var(--texto);
+    --bs-btn-border-color: var(--texto-suave);
+    --bs-btn-hover-bg: var(--borde);
+    --bs-btn-hover-border-color: var(--texto-suave);
+    --bs-btn-hover-color: var(--texto);
+    --bs-btn-active-bg: var(--borde);
+    --bs-btn-active-border-color: var(--texto-suave);
+    --bs-btn-active-color: var(--texto);
 }
 
-.boton--secundario {
-    background: transparent;
-    color: var(--texto);
-    border-color: var(--texto-suave);
+/* Peligro: solo para acciones destructivas (dar de baja) */
+.btn-danger {
+    --bs-btn-bg: var(--peligro);
+    --bs-btn-border-color: var(--peligro);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-bg: #991B1B;
+    --bs-btn-hover-border-color: #991B1B;
+    --bs-btn-hover-color: #fff;
 }
 
-.boton--secundario:hover {
-    background: var(--borde);
-}
-
-.boton--peligro {
-    background: var(--peligro);
-    color: #fff;
-}
-
-.boton:disabled,
-.boton[aria-disabled="true"] {
+.btn:disabled,
+.btn[aria-disabled="true"] {
     opacity: .5;
     cursor: not-allowed;
 }
 
+
 /* ===== 6. Formularios ===== */
-.campo {
-    display: flex;
-    flex-direction: column;
-    gap: .35rem;
-    margin-bottom: 1rem;
+.form-label {
+    margin-bottom: .35rem;
 }
 
-.campo label {
-    font-size: .95rem;
-}
-
-.campo .opcional {
+.form-label .opcional,
+.opcional {
     color: var(--texto-suave);
     font-size: .85rem;
+    font-weight: 400;
 }
 
-.campo input,
-.campo select,
-.campo textarea {
+.form-control,
+.form-select {
     min-height: var(--alto-tactil);
-    padding: 0 1rem;
+    padding-inline: 1rem;
     font-size: 1rem;
     /* 16 px: evita el zoom en móvil */
-    background: var(--campo-fondo);
+    border-radius: var(--radio-pildora);
+    background-color: var(--campo-fondo);
     color: var(--campo-texto);
     border: 2px solid transparent;
-    border-radius: var(--radio-pildora);
 }
 
-.campo textarea {
+textarea.form-control {
     border-radius: var(--radio);
-    padding: .75rem 1rem;
+    padding-block: .75rem;
 }
 
-.campo input[aria-invalid="true"] {
+/* Flecha oscura para el selector (el tema oscuro de Bootstrap la pone clara) */
+.form-select {
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23111827' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+.form-control::placeholder {
+    color: #6B7280;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--campo-fondo);
+    color: var(--campo-texto);
+    border-color: var(--foco);
+    box-shadow: 0 0 0 .2rem rgba(96, 165, 250, .35);
+}
+
+.form-control:disabled,
+.form-select:disabled,
+.form-control[readonly] {
+    opacity: .7;
+}
+
+/* Errores: texto junto al campo (no solo borde rojo) */
+.form-control.is-invalid,
+.form-select.is-invalid {
     border-color: var(--error);
 }
 
-.campo__ayuda {
-    color: var(--texto-suave);
-    font-size: .85rem;
-}
-
-.campo__error {
+.invalid-feedback {
     color: var(--error);
     font-size: .9rem;
 }
 
-/* texto con icono, no solo color */
-
-.formulario {
-    max-width: 760px;
-    display: grid;
-    gap: 0 1.5rem;
-    grid-template-columns: 1fr 1fr;
+.form-text {
+    color: var(--texto-suave);
+    font-size: .85rem;
 }
 
-.formulario .completo {
-    grid-column: 1 / -1;
+/* Casillas e interruptores (autorizar a la familia) */
+.form-check-input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: .15rem;
+}
+
+.form-check-input:checked {
+    background-color: var(--acento);
+    border-color: var(--acento);
+}
+
+.form-switch .form-check-input {
+    width: 2.5rem;
+    height: 1.35rem;
+}
+
+/* Ancho máximo para que los formularios se lean bien */
+.formulario {
+    max-width: 760px;
 }
 
 .formulario__acciones {
-    grid-column: 1 / -1;
     display: flex;
     gap: .75rem;
-    margin-top: .5rem;
+    margin-top: 1rem;
 }
 
-/* ===== 7. Tablas y estados ===== */
-.tabla {
-    width: 100%;
-    border-collapse: collapse;
+
+/* ===== 7. Tarjetas y tablas ===== */
+.card {
+    --bs-card-bg: var(--superficie);
+    --bs-card-border-color: var(--borde);
+    --bs-card-border-radius: var(--radio);
+    --bs-card-color: var(--texto);
+    --bs-card-cap-bg: transparent;
+    margin-bottom: 1.25rem;
 }
 
-.tabla th,
-.tabla td {
-    padding: .65rem .85rem;
-    border-bottom: 1px solid var(--borde);
-    text-align: left;
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--texto);
+    --bs-table-border-color: var(--borde);
+    --bs-table-hover-bg: rgba(255, 255, 255, .04);
+    --bs-table-hover-color: var(--texto);
 }
 
-.tabla th {
+.table>thead th {
     color: var(--texto-suave);
     font-weight: 600;
 }
 
-.tabla tbody tr:hover {
-    background: rgba(255, 255, 255, .04);
-}
-
+/* Estados con icono + texto, por ejemplo: <span class="estado estado--ok">✓ Activo</span> */
 .estado {
     display: inline-flex;
     align-items: center;
@@ -339,34 +444,46 @@ h2 {
     color: var(--error);
 }
 
-/* Pon siempre icono + texto dentro, por ejemplo: <span class="estado estado--ok">✓ Activo</span> */
+/* Filtros activos (chips que se pueden quitar) */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .25rem .75rem;
+    border-radius: var(--radio-pildora);
+    background: var(--borde);
+    color: var(--texto);
+    font-size: .9rem;
+}
 
-/* ===== 8. Menú de usuario ===== */
+
+/* ===== 8. Menú de usuario (avatar con desplegable) ===== */
 .menu-usuario {
     position: relative;
 }
 
 .menu-usuario__boton {
-    background: #D9D9D9;
-    border: 0;
     width: 48px;
     height: 48px;
-    border-radius: 50%;
     padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #D9D9D9;
+    color: #111827;
 }
 
 .menu-usuario__lista {
     position: absolute;
     right: 0;
     top: calc(100% + 8px);
+    z-index: 1000;
     min-width: 190px;
+    margin: 0;
     padding: 8px;
     list-style: none;
-    margin: 0;
     background: var(--superficie);
     border: 1px solid var(--borde);
     border-radius: 10px;
-    z-index: 1000;
 }
 
 .menu-usuario__lista a,
@@ -375,11 +492,11 @@ h2 {
     width: 100%;
     min-height: var(--alto-tactil);
     padding: .6rem .75rem;
-    text-align: left;
-    color: var(--texto);
-    background: none;
     border: 0;
     border-radius: 6px;
+    background: none;
+    color: var(--texto);
+    text-align: left;
     text-decoration: none;
     cursor: pointer;
 }
@@ -389,22 +506,38 @@ h2 {
     background: var(--borde);
 }
 
-/* ===== 9. Footer ===== */
-.pie {
-    grid-column: 1 / -1;
-    padding: 1rem 1.5rem;
-    border-top: 1px solid var(--borde);
-    color: var(--texto-suave);
-    font-size: .85rem;
+
+/* ===== 9. Login ===== */
+.login {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #1D4ED8 0%, #1E3A8A 100%);
 }
 
-/* ===== 10. Responsive ===== */
-@media (max-width: 991.98px) {
+.login__tarjeta {
+    width: 100%;
+    max-width: 440px;
+    padding: 2rem;
+    background: var(--superficie);
+    border-radius: 16px;
+}
 
-    /* tablet y móvil: el aside pasa a panel */
+
+/* ===== 10. Responsive ===== */
+
+/* Tablet y móvil: el aside pasa a panel lateral con hamburguesa */
+@media (max-width: 991.98px) {
     .app {
-        grid-template-columns: 1fr;
-        grid-template-areas: "barra" "principal";
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "barra" "principal" "pie";
+    }
+
+    .barra__hamburguesa {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .aside {
@@ -412,14 +545,22 @@ h2 {
         top: var(--alto-barra);
         bottom: 0;
         left: 0;
+        z-index: 900;
         width: min(85vw, 300px);
         transform: translateX(-100%);
         transition: transform .2s;
-        z-index: 900;
     }
 
     .aside.abierto {
         transform: translateX(0);
+    }
+
+    .velo.visible {
+        display: block;
+        position: fixed;
+        inset: var(--alto-barra) 0 0 0;
+        z-index: 800;
+        background: rgba(0, 0, 0, .5);
     }
 
     .principal {
@@ -427,52 +568,62 @@ h2 {
     }
 }
 
+/* Móvil */
 @media (max-width: 575.98px) {
-
-    /* móvil */
-    .formulario {
-        grid-template-columns: 1fr;
+    .barra {
+        padding: 0 1rem;
     }
 
-    /* una columna */
     .formulario__acciones {
         flex-direction: column-reverse;
     }
 
-    .formulario__acciones .boton {
+    .formulario__acciones .btn {
         width: 100%;
     }
 
-    /* Tabla → tarjetas: usa <td data-label="Alumno"> en cada celda */
-    .tabla--tarjetas thead {
+    /* Tabla → tarjetas. Usa <table class="table tabla-tarjetas"> y
+     <td data-label="Alumno"> en cada celda */
+    .tabla-tarjetas thead {
         position: absolute;
         left: -9999px;
     }
 
-    .tabla--tarjetas tr {
+    .tabla-tarjetas,
+    .tabla-tarjetas tbody {
         display: block;
+    }
+
+    .tabla-tarjetas tr {
+        display: block;
+        margin-bottom: .85rem;
+        padding: .5rem;
         background: var(--superficie);
         border: 1px solid var(--borde);
         border-radius: var(--radio);
-        margin-bottom: .85rem;
-        padding: .5rem;
     }
 
-    .tabla--tarjetas td {
+    .tabla-tarjetas td {
         display: flex;
         justify-content: space-between;
         gap: 1rem;
         border: 0;
+        padding: .4rem .5rem;
     }
 
-    .tabla--tarjetas td::before {
+    .tabla-tarjetas td::before {
         content: attr(data-label);
         color: var(--texto-suave);
     }
 }
 
+/* Respeta la preferencia de menos movimiento */
 @media (prefers-reduced-motion: reduce) {
-    * {
+
+    *,
+    *::before,
+    *::after {
         transition: none !important;
+        animation: none !important;
     }
 }

@@ -38,7 +38,7 @@ async function obtenerCursos() {
 
 <template>
     <Header :usuario="usuario" />
-    <div class="dashboard-container">
+    <section class="dashboard">
         <h1>Bienvenido, {{ usuario.nombre }}</h1>
         <div class="card bg-#063737 border-radius-10 p-3">
             <h2>Acciones rápidas:</h2>
@@ -63,5 +63,5 @@ async function obtenerCursos() {
         <div class="card bg-#063737 border-radius-10 p-3">
 
         </div>
-    </div>
+    </section>
 </template>

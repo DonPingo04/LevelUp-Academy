@@ -14,7 +14,7 @@ class CalificacionPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasRole(Rol::Secretaria);
+        return $user->hasRole(Rol::SECRETARIA);
     }
 
     /**

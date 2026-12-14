@@ -1,43 +1,43 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
-import api from '../../api/axios';
+import { ref, onMounted } from 'vue'
+import api from '../../api/axios'
+import Header from '../Header.vue';
 
 const props = defineProps({
-    usuario: {
-        type: Object,
-        required: true
-    }
-});
+  usuario: { type: Object, required: true },
+})
 
-const usuario = ref(props.usuario);
+const alumnos  = ref([])
+const cargando = ref(true)
+const error    = ref(null)
 
-const alumnos = api.get('/familiar/alumnos', {
-    params: {
-        idFamiliar: props.usuario.id
-    }
-}).then(response => {
-    return response.data;
-}).catch(error => {
-    console.error('Error al obtener los alumnos:', error);
-    return [];
-});
-
+onMounted(async () => {
+  try {
+    // El servidor decide qué hijos puede ver esta familia (menores, o mayores autorizados)
+    const { data } = await api.get('/alumnos')
+    alumnos.value = data.data          // el primer "data" es de Axios, el segundo del Resource
+  } catch (e) {
+    error.value = 'No se han podido cargar los alumnos. Inténtalo de nuevo.'
+  } finally {
+    cargando.value = false
+  }
+})
 </script>
 
 <template>
-    <div class="dashboard-container">
-        <h1>Bienvenido, {{ usuario.nombre }}</h1>
-        <div v-if="alumnos.length > 0" class="card bg-#063737 border-radius-10 p-3">
-            <h2>Alumnos asociados:</h2>
-            <ul>
-                <li v-for="alumno in alumnos" :key="alumno.id">
-                    {{ alumno.nombre }} - {{ alumno.curso }}
-                </li>
-            </ul>
-        </div>
-        <div v-else class="card bg-#063737 border-radius-10 p-3">
-            <h2>No hay alumnos asociados.</h2>
-        </div>
+  <Header :usuario />
+  <section class="dashboard">
+    <h1>Hola, {{ usuario.nombre }}</h1>
+
+    <div class="card p-3">
+      <h2>Alumnos vinculados</h2>
+
+      <p v-if="cargando" role="status">Cargando</p>
+      <p v-else-if="error" role="alert">{{ error }}</p>
+      <p v-else-if="alumnos.length === 0">
+        No hay alumnos que puedas consultar. Si tu hijo es mayor de edad, tiene que
+        autorizarte desde su panel.
+      </p>
     </div>
+  </section>
 </template>

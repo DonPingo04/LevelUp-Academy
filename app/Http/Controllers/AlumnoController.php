@@ -21,9 +21,9 @@ class AlumnoController extends Controller
         $user = $request->user();
 
         $alumnos = match ($user->rol) {
-            Rol::Secretaria => Alumno::with('usuario')->get(),
-            Rol::Profesor => Alumno::with('usuario')->deProfesor($user->id)->get(),
-            Rol::Familiar => Alumno::with('usuario')->deFamiliar($user->id)->get(),
+            Rol::SECRETARIA => Alumno::with('usuario')->get(),
+            Rol::PROFESOR => Alumno::with('usuario')->deProfesor($user->id)->get(),
+            Rol::FAMILIAR => Alumno::with('usuario')->deFamiliar($user->id)->get(),
         };
 
         return response()->json([

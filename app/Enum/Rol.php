@@ -4,8 +4,8 @@ namespace App;
 
 enum Rol : string
 {
-    case Secretaria = 'secretaria';
-    case Profesor   = 'profesor';
-    case Familiar   = 'familiar';
-    case Alumno     = 'alumno';
+    case SECRETARIA = 'secretaria';
+    case PROFESOR   = 'profesor';
+    case FAMILIAR   = 'familiar';
+    case ALUMNO     = 'alumno';
 }

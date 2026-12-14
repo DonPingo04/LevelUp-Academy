@@ -12,15 +12,7 @@ class CalificacionController extends Controller
      */
     public function index()
     {
-        
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        $this->authorize('viewAny', Calificacion::class);
     }
 
     /**
@@ -28,7 +20,13 @@ class CalificacionController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $this->authorize('create', Calificacion::class);
+
+        $validated = $request->validate([
+
+        ]);
+
+        return '';
     }
 
     /**
@@ -36,15 +34,9 @@ class CalificacionController extends Controller
      */
     public function show(Calificacion $calificacion)
     {
-        //
-    }
+        $this->authorize('view', Calificacion::class);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Calificacion $calificacion)
-    {
-        //
+        return '';
     }
 
     /**
@@ -52,7 +44,9 @@ class CalificacionController extends Controller
      */
     public function update(Request $request, Calificacion $calificacion)
     {
-        //
+        $this->authorize('update', Calificacion::class);
+
+        return '';
     }
 
     /**

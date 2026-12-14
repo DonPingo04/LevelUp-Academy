@@ -1,37 +1,39 @@
 'use strict';
 
 import { createRouter, createWebHistory } from 'vue-router';
-import Login from '../components/login/Login.vue/index.js';
-import AdminDashboard from '../components/dashboards/AdminDashboard.vue/index.js';
-import ProfesorDashboard from '../components/dashboards/ProfesorDashboard.vue/index.js';
-import AlumnoDashboard from '../components/dashboards/AlumnoDashboard.vue/index.js';
+import { useAuthStore } from '../stores/auth'
 
 const routes = [
     {
+        path: '/login',
+        component: () => import('../components/login/Login.vue'), meta: { publica: true }
+    },
+    {
         path: '/',
-        name: 'Login',
-        component: Login,
-    },
-    { 
-        path: '/admin', 
-        name: 'AdminDashboard', 
-        component: AdminDashboard 
+        component: () => import('../components/Inicio.vue')
+    },   // elige el dashboard según el rol
+    {
+        path: '/matriculas', component: () => import('../components/matriculas/Matriculas.vue'),
+        meta: { roles: ['secretaria'] }
     },
     {
-        path: '/profesor',
-        name: 'ProfesorDashboard',
-        component: ProfesorDashboard,
+        path: '/pasar-lista', component: () => import('../components/pasar-lista/PasarLista.vue'),
+        meta: { roles: ['profesor'] }
     },
-    {
-        path: '/alumno',
-        name: 'AlumnoDashboard',
-        component: AlumnoDashboard,
-    },
-];
+]
 
 const router = createRouter({
     history: createWebHistory(),
     routes,
 });
+
+router.beforeEach(async (to) => {
+    const auth = useAuthStore()
+    if (!auth.cargado) await auth.cargarUsuario()
+
+    if (to.meta.publica) return true
+    if (!auth.estaAutenticado) return { path: '/login', query: { redirect: to.fullPath } }
+    if (to.meta.roles && !to.meta.roles.includes(auth.rol)) return { path: '/' }
+})
 
 export default router;

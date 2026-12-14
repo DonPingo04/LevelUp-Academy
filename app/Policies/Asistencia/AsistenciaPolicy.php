@@ -14,7 +14,7 @@ class AsistenciaPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasRole(Rol::Secretaria);
+        return $user->hasRole(Rol::SECRETARIA);
     }
 
     /**
@@ -22,17 +22,17 @@ class AsistenciaPolicy
      */
     public function view(User $user, Asistencia $asistencia): bool
     {
-        if($user->hasRole(Rol::Profesor))
+        if($user->hasRole(Rol::PROFESOR))
         {
             return $user->grupo?->profesor_id == $user->id;
         }
 
-        if($user->hasRole(Rol::Alumno))
+        if($user->hasRole(Rol::ALUMNO))
         {
             return $user->alumno->matricula->asistencia->matricula_id == $user->alumno->matricula->id;
         }
        
-        return $user->hasRole(Rol::Secretaria);
+        return $user->hasRole(Rol::SECRETARIA);
         
     }
 
@@ -41,7 +41,7 @@ class AsistenciaPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasRole([Rol::Profesor, Rol::Secretaria]);
+        return $user->hasRole([Rol::PROFESOR, Rol::SECRETARIA]);
     }
 
     /**
@@ -49,7 +49,7 @@ class AsistenciaPolicy
      */
     public function update(User $user, Asistencia $asistencia): bool
     {
-        return (Rol::Profesor) ? $user->grupo?->profesor_id == $user->id : false;
+        return (Rol::PROFESOR) ? $user->grupo?->profesor_id == $user->id : false;
     }
 
     /**
@@ -57,7 +57,7 @@ class AsistenciaPolicy
      */
     public function delete(User $user, Asistencia $asistencia): bool
     {
-        return $user->hasRole([Rol::Secretaria, Rol::Profesor]);
+        return $user->hasRole([Rol::PROFESOR, Rol::PROFESOR]);
     }
 
     /**
@@ -65,7 +65,7 @@ class AsistenciaPolicy
      */
     public function restore(User $user, Asistencia $asistencia): bool
     {
-        return $user->hasRole(Rol::Secretaria);
+        return $user->hasRole(Rol::SECRETARIA);
     }
 
     /**
@@ -73,6 +73,6 @@ class AsistenciaPolicy
      */
     public function forceDelete(User $user, Asistencia $asistencia): bool
     {
-        return $user->hasRole(Rol::Secretaria);
+        return $user->hasRole(Rol::SECRETARIA);
     }
 }

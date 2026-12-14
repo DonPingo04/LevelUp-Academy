@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Matricula extends Model
@@ -40,5 +41,9 @@ class Matricula extends Model
     public function asistencias()
     {
         return $this->hasMany(Asistencia::class);
+    }
+
+    public function scopeActivas(Builder $query){
+        return $query->where('estado', true);
     }
 }

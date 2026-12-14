@@ -47,7 +47,7 @@ async function obtenerAvisos() {
 <template>
     <Header :usuario="usuario" />
     <AsideMenu />
-    <div class="dashboard-container">
+    <section class="dashboard">
         <h1>Este es tu resumen de hoy, {{ usuario.nombre }}</h1>
         <div class="card bg-#063737 border-radius-10 p-3">
             <h2>Acciones rápidas:</h2>
@@ -81,5 +81,5 @@ async function obtenerAvisos() {
                 </li>
             </ul>
         </div>
-    </div>
+    </section>
 </template>

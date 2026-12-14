@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use App\Enum\Especialidad;
 
 return new class extends Migration
 {
@@ -13,6 +14,8 @@ return new class extends Migration
     {
         Schema::create('profesores', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('usuario_id')->constrained('usuarios', 'id')->onDelete('cascade');
+            $table->enum('especialidad', ['Redes', 'Programacion', 'Ofimatica', 'Ciberseguridad']);
             $table->timestamps();
         });
     }

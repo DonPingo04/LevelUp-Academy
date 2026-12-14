@@ -12,7 +12,7 @@ class AlumnoPolicy
 
     public function before(Usuario $user, string $ability) : ?bool
     {
-        if($user->hasRole(Rol::Secretaria))
+        if($user->hasRole(Rol::SECRETARIA))
         {
             return true;
         }
@@ -25,7 +25,7 @@ class AlumnoPolicy
      */
     public function viewAny(Usuario $user): bool
     {
-        return $user->hasAnyRole([Rol::Profesor, Rol::Familiar]);
+        return $user->hasAnyRole([Rol::PROFESOR, Rol::FAMILIAR]);
     }
 
     /**
@@ -33,12 +33,12 @@ class AlumnoPolicy
      */
     public function view(Usuario $user, Alumno $alumno): bool
     {
-        if($user->hasRole(Rol::Profesor))
+        if($user->hasRole(Rol::PROFESOR))
         {
             return $alumno->grupos->contains('profesor_id', $user->id);
         }
         
-        if ($user->hasRole(Rol::Familiar)) {
+        if ($user->hasRole(Rol::FAMILIAR)) {
             return $alumno->familiares->contains('familiar_id', $user->id);
         }
     
@@ -50,7 +50,7 @@ class AlumnoPolicy
      */
     public function create(Usuario $user): bool
     {
-        return $user->hasRole(Rol::Secretaria);
+        return $user->hasRole(Rol::SECRETARIA);
     }
 
     /**
@@ -58,9 +58,9 @@ class AlumnoPolicy
      */
     public function update(Usuario $user, Alumno $alumno): bool
     {
-        if($user->hasRole(Rol::Secretaria)) return true;
+        if($user->hasRole(Rol::SECRETARIA)) return true;
 
-        if($user->hasRole(Rol::Familiar)) return $alumno->familiares()->where('familiar_id', $user->id)->exists();
+        if($user->hasRole(Rol::FAMILIAR)) return $alumno->familiares()->where('familiar_id', $user->id)->exists();
 
         return false;
     }
@@ -70,7 +70,7 @@ class AlumnoPolicy
      */
     public function delete(Usuario $user, Alumno $alumno): bool
     {
-        return $user->hasRole(Rol::Secretaria);
+        return $user->hasRole(Rol::SECRETARIA);
     }
 
     /**
@@ -78,7 +78,7 @@ class AlumnoPolicy
      */
     public function restore(Usuario $user, Alumno $alumno): bool
     {
-        return $user->hasRole(Rol::Secretaria);
+        return $user->hasRole(Rol::SECRETARIA);
     }
 
     /**
@@ -86,6 +86,6 @@ class AlumnoPolicy
      */
     public function forceDelete(Usuario $user, Alumno $alumno): bool
     {
-        return $user->hasRole(Rol::Secretaria);
+        return $user->hasRole(Rol::SECRETARIA);
     }
 }

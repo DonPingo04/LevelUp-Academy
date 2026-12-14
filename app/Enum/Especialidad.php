@@ -2,10 +2,10 @@
 
 namespace App;
 
-enum Especialidad :string
+enum Especialidad : string
 {
-    case Programacion   = 'programacion';
-    case Redes          = 'redes';
-    case Ciberseguridad = 'ciberseguridad';
-    case Ofimatica      = 'ofimatica';
+    case PROGRAMACION   = 'programacion';
+    case REDES          = 'redes';
+    case CIBERSEGURIDAD = 'ciberseguridad';
+    case OFIMATICA      = 'ofimatica';
 }

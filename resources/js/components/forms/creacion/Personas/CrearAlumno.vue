@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import api from '../../../api/axios';
+import api from '../../../../api/axios';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
@@ -40,47 +40,37 @@ if (formularioValido.value) {
 </script>
 
 <template>
-    <div>
+    <section>
         <form action="" method="post" class="formulario">
             <div class="form-group">
                 <label for="nombre">Nombre:</label>
-                <input type="text" id="nombre" name="nombre" v-model="nombre" required>
+                <input type="text" id="nombre" name="nombre" v-model="nombre" class="form-control" required>
             </div>
 
             <div class="form-group">
                 <label for="apellido">Apellido:</label>
-                <input type="text" id="apellido" name="apellido" v-model="apellido" required>
+                <input type="text" id="apellido" name="apellido" v-model="apellido" class="form-control" required>
             </div>
 
             <div class="form-group">
                 <label for="email">Email:</label>
-                <input type="email" id="email" name="email" v-model="email" required>
+                <input type="email" id="email" name="email" v-model="email" class="form-control" required>
             </div>
 
             <div class="form-group">
                 <label for="telefono">Teléfono:</label>
-                <input type="tel" id="telefono" name="telefono" v-model="telefono">
+                <input type="tel" id="telefono" name="telefono" v-model="telefono" class="form-control" required>
             </div>
 
             <div class="form-group">
                 <label for="username">Username:</label>
-                <input type="text" id="username" name="username" v-model="username" required>
+                <input type="text" id="username" name="username" v-model="username" class="form-control" required>
             </div>
 
-            <button type="submit" class="btn btn-primary background-color:#6684B4 text-align:center p-3">Crear
+            <button type="submit" class="btn btn-primary">Crear
                 Alumno</button>
             <button type="reset"
-                class="btn btn-secondary background-color:#dc3545 text-align:center p-3">Cancelar</button>
+                class="btn btn-secondary">Cancelar</button>
         </form>
-    </div>
+    </section>
 </template>
-
-<style scoped>
-    .formulario {
-        max-width: 400px;
-        margin: 0 auto;
-        padding: 20px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-    }
-</style>
