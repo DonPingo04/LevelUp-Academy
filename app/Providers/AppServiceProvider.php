@@ -43,11 +43,6 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($identifier.'|'.$request->ip());
         });
 
-        Relation::morphMap([
-            'Alumno' => Alumno::class,
-            'Familiar' => Familiar::class,
-        ]);
-
         Gate::policy(Alumno::class, AlumnoPolicy::class);
         Gate::policy(Asistencia::class, AsistenciaPolicy::class);
         Gate::policy(Calificacion::class, CalificacionPolicy::class);

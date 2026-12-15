@@ -10,5 +10,7 @@ class MatriculaConfirmada
 {
     use Dispatchable, SerializesModels;
 
-    public function __construct(public Matricula $matricula) {}
+    public function __construct(public Matricula $matricula) {
+        $matricula->estado = true;
+    }
 }

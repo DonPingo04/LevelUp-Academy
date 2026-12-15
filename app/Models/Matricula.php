@@ -15,7 +15,6 @@ class Matricula extends Model
     protected $fillable = [
         'alumno_id',
         'grupo_id',
-        'pagador_type',
         'pagador_id',
         'fecha_matricula',
         'estado',
@@ -31,11 +30,6 @@ class Matricula extends Model
     public function grupo()
     {
         return $this->belongsTo(Grupo::class, 'grupo_id');
-    }
-
-    public function pagador()
-    {
-        return $this->morphTo();
     }
 
     public function asistencias()
