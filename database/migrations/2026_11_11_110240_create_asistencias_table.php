@@ -13,7 +13,13 @@ return new class extends Migration
     {
         Schema::create('asistencias', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('sesion_id')->constrained('sesiones', 'id')->restrictOnDelete();
+            $table->foreignId('matriculas')->constrained('matriculas', 'id')->restrictOnDelete();
+            $table->enum('estado', ['PRESENTE', 'FALTA', 'JUSTIFICADA', 'RESTRASO']);
+            $table->string('justificacion', 255);
             $table->timestamps();
+
+            $table->unique(['sesion_id', 'matricula_id']);
         });
     }
 

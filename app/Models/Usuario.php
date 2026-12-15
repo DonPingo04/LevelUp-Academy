@@ -26,9 +26,7 @@ class Usuario extends Authenticatable
         'activo',
     ];
 
-    protected $hidden = [
-        'password',
-    ];
+    protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('aulas', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre', 100)->require;
+            $table->string('nombre', 100);
             $table->enum('estado', []);
             $table->timestamps();
         });

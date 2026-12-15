@@ -10,11 +10,11 @@ const nombre = ref('');
 <template>
     <form action="" method="post" class="formulario">
         <div class="form-group">
-
+            
         </div>
 
         <div class="form-group">
-
+            
         </div>
 
         <div class="form-group">

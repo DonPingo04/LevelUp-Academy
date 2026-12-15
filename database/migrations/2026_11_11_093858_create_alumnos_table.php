@@ -13,9 +13,11 @@ return new class extends Migration
     {
         Schema::create('alumnos', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('usuario_id')->constrained('usuarios', 'id')->onDelete('cascade');
+            $table->foreignId('usuario_id')->unique()->constrained('usuarios', 'id')->restrictOnDelete();
             $table->date('fecha_nacimiento');
             $table->timestamps();
+
+            $table->unique(['usuario_id']);
         });
     }
 

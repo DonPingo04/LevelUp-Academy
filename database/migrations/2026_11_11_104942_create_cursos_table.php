@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('cursos', function (Blueprint $table) {
             $table->id();
+            $table->string('nombre', 255)->unique();
+            $table->string('descripcion', 255);
+            $table->boolean('activo')->default(true);
             $table->timestamps();
         });
     }

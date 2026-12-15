@@ -11,9 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('sesions', function (Blueprint $table) {
+        Schema::create('sesiones', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('grupo_id')->constrained('grupos', 'id')->restrictOnDelete();
+            $table->foreignId('aula_id')->constrained('aulas', 'id')->restrictOnDelete();
+            $table->date('fecha');
+            $table->time('hora_inicio');
+            $table->time('hora_fin');
             $table->timestamps();
+
+            $table->unique(['grupo_id', 'fecha', 'hora_inicio']);
         });
     }
 

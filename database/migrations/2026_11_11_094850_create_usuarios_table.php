@@ -13,10 +13,15 @@ return new class extends Migration
     {
         Schema::create('usuarios', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre', 255)->require;
-            $table->string('apellidos', 255)->require;
-            $table->string('username', 255)->require;
-            $table->string('email', 255);
+            $table->string('nombre', 255);
+            $table->string('apellidos', 255);
+            $table->string('username', 255)->unique();
+            $table->string('email', 255)->unique();
+            $table->string('password', 255);
+            $table->enum('rol', ['SECRETARIA', 'PROFESOR', 'FAMILIAR', 'ESTUDIANTE']);
+            $table->enum('tipo_documento', ['DNI', 'NIF', 'NIE']);
+            $table->string('documento_identidad', 20)->unique();
+            $table->boolean('activo')->default(true);
             $table->timestamps();
         });
     }

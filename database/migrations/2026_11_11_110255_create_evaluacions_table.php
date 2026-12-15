@@ -11,8 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('evaluacions', function (Blueprint $table) {
+        Schema::create('evaluaciones', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('grupo_id')->constrained('grupos', 'id')->restrictOnDelete();
+            $table->string('nombre', 50);
+            $table->date('fecha');
+            $table->boolean('publicada');
             $table->timestamps();
         });
     }

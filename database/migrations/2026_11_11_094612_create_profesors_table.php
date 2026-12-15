@@ -14,8 +14,9 @@ return new class extends Migration
     {
         Schema::create('profesores', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('usuario_id')->constrained('usuarios', 'id')->onDelete('cascade');
-            $table->enum('especialidad', ['Redes', 'Programacion', 'Ofimatica', 'Ciberseguridad']);
+            $table->foreignId('usuario_id')->unique()->constrained('usuarios', 'id')->restrictOnDelete();
+            $table->enum('especialidad', ['REDES', 'PROGRAMACION', 'OFIMATICA', 'CIBERSEGURIDAD']);
+            $table->date('fecha_alta');
             $table->timestamps();
         });
     }
