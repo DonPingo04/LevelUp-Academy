@@ -75,7 +75,7 @@ class AlumnoPolicy
         }
 
         return $alumno->matriculas()
-            ->where('estado', 'confirmada')
+            ->where('estado', 'CONFIRMADA')
             ->whereHas('grupo', fn ($g) => $g->where('profesor_id', $profesor->id))
             ->exists();
     }

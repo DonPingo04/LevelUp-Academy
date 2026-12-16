@@ -18,6 +18,7 @@ class Matricula extends Model
         'alumno_id',
         'grupo_id',
         'pagador_id',
+        'pagador_type',
         'fecha_matricula',
         'estado',
         'odoo_invoice_id',
@@ -27,7 +28,10 @@ class Matricula extends Model
     #[Override]
     protected function casts()
     {
-        return ['fecha_matricula' => 'date'];
+        return [
+            'fecha_matricula' => 'date',
+            'estado_sincronizacion' => 'boolean',
+        ];
     }
 
     public function alumno()
@@ -38,6 +42,11 @@ class Matricula extends Model
     public function grupo()
     {
         return $this->belongsTo(Grupo::class, 'grupo_id');
+    }
+
+    public function pagador()
+    {
+        return $this->morphTo();
     }
 
     public function asistencias()

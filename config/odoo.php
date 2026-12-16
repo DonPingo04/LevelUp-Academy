@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'enabled' => (bool) env('ODOO_ENABLED', false),
     /*
     |--------------------------------------------------------------------------
     | Odoo Host

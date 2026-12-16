@@ -3,15 +3,16 @@
 namespace App\Services;
 
 use App\Models\Grupo;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class GrupoService
 {
-    public function getAllGrupos()
+    public function getAllGrupos(): LengthAwarePaginator
     {
-        return Grupo::all()->paginate(10);
+        return Grupo::query()->orderBy('id')->paginate(10);
     }
 
-    public function getGrupoById(int $id)
+    public function getGrupoById(int $id): ?Grupo
     {
         return Grupo::find($id);
     }

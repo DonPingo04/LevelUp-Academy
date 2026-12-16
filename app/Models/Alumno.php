@@ -64,7 +64,7 @@ class Alumno extends Model
             Rol::SECRETARIA => $q,
             Rol::PROFESOR => $u->profesor
                 ? $q->whereHas('matriculas', fn ($m) => $m
-                    ->where('estado', 'confirmada')
+                    ->where('estado', 'CONFIRMADA')
                     ->whereHas('grupo', fn ($g) => $g->where('profesor_id', $u->profesor->id)))
                 : $q->whereRaw('1 = 0'),
             Rol::ALUMNO => $u->alumno

@@ -22,7 +22,7 @@ return new class extends Migration
             $table->boolean('estado_sincronizacion')->nullable();
             $table->timestamps();
 
-            $table->unique('alumno_id', 'grupo_id');
+            $table->unique(['alumno_id', 'grupo_id']);
         });
     }
 

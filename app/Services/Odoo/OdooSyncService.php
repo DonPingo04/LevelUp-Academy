@@ -13,6 +13,18 @@ class OdooSyncService
 {
     public function __construct(private OdooClient $odoo) {}
 
+    public function sincronizarMatricula(Matricula $matricula): array
+    {
+        $resultado = $this->crearFactura($matricula);
+
+        $matricula->update([
+            'odoo_invoice_id' => $resultado['invoice_id'],
+            'estado_sincronizacion' => true,
+        ]);
+
+        return $resultado;
+    }
+
     /**
      * @return array{partner_id: int, invoice_id: int}
      */

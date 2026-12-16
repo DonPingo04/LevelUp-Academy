@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enum\Rol;
 use App\Models\Alumno;
 use App\Models\Usuario;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -48,7 +49,7 @@ class AlumnoService
                 'email' => $data['email'],
                 'telefono' => $data['telefono'] ?? null,
                 'password' => $data['password'],
-                'rol' => 'alumno',
+                'rol' => Rol::ALUMNO,
                 'tipo_documento' => $data['tipo_documento'],
                 'documento_identidad' => $data['documento_identidad'],
             ]);
