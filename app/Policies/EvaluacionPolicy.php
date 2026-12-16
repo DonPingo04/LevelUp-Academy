@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Rol;
+use App\Enum\Rol;
 use App\Models\Evaluacion;
 use App\Models\Grupo;
 use App\Models\Usuario;
@@ -18,8 +18,8 @@ class EvaluacionPolicy
     {
         return match ($usuario->rol) {
             Rol::SECRETARIA => true,
-            Rol::PROFESOR   => $this->esProfesorDelGrupo($usuario, $evaluacion->grupo->profesor_id),
-            default         => false,
+            Rol::PROFESOR => $this->esProfesorDelGrupo($usuario, $evaluacion->grupo->profesor_id),
+            default => false,
         };
     }
 

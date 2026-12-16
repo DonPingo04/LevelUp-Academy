@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Rol;
+use App\Enum\Rol;
 use App\Models\Familiar;
 use App\Models\Usuario;
 

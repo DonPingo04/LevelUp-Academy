@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Enum\Rol;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Rol;
 
 class Calificacion extends Model
 {
@@ -15,7 +15,7 @@ class Calificacion extends Model
         'evaluacion_id',
         'matricula_id',
         'nota',
-        'comentario'
+        'comentario',
     ];
 
     protected function casts(): array
@@ -56,22 +56,22 @@ class Calificacion extends Model
     // Alumnado y familia solo ven notas publicadas; el profesor ve las de sus grupos
     public function scopeVisiblesPara(Builder $q, Usuario $u): Builder
     {
-        $publicadas = fn($e) => $e->where('publicada', true);
+        $publicadas = fn ($e) => $e->where('publicada', true);
 
         return match ($u->rol) {
             Rol::SECRETARIA => $q,
-            Rol::PROFESOR   => $u->profesor
-                ? $q->whereHas('matricula.grupo', fn($g) => $g->where('profesor_id', $u->profesor->id))
+            Rol::PROFESOR => $u->profesor
+                ? $q->whereHas('matricula.grupo', fn ($g) => $g->where('profesor_id', $u->profesor->id))
                 : $q->whereRaw('1 = 0'),
-            Rol::ALUMNO     => $u->alumno
+            Rol::ALUMNO => $u->alumno
                 ? $q->whereHas('evaluacion', $publicadas)
-                ->whereHas('matricula', fn($m) => $m->where('alumno_id', $u->alumno->id))
+                    ->whereHas('matricula', fn ($m) => $m->where('alumno_id', $u->alumno->id))
                 : $q->whereRaw('1 = 0'),
-            Rol::FAMILIAR   => $u->familiar
+            Rol::FAMILIAR => $u->familiar
                 ? $q->whereHas('evaluacion', $publicadas)
-                ->whereHas('matricula.alumno', fn($a) => $a->visiblesParaFamiliar($u->familiar))
+                    ->whereHas('matricula.alumno', fn ($a) => $a->visiblesParaFamiliar($u->familiar))
                 : $q->whereRaw('1 = 0'),
-            default         => $q->whereRaw('1 = 0'),
+            default => $q->whereRaw('1 = 0'),
         };
     }
 }

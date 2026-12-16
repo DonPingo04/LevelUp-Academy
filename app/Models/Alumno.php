@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Rol;
+use App\Enum\Rol;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -62,18 +62,18 @@ class Alumno extends Model
     {
         return match ($u->rol) {
             Rol::SECRETARIA => $q,
-            Rol::PROFESOR   => $u->profesor
+            Rol::PROFESOR => $u->profesor
                 ? $q->whereHas('matriculas', fn ($m) => $m
                     ->where('estado', 'confirmada')
                     ->whereHas('grupo', fn ($g) => $g->where('profesor_id', $u->profesor->id)))
                 : $q->whereRaw('1 = 0'),
-            Rol::ALUMNO     => $u->alumno
+            Rol::ALUMNO => $u->alumno
                 ? $q->where('id', $u->alumno->id)
                 : $q->whereRaw('1 = 0'),
-            Rol::FAMILIAR   => $u->familiar
+            Rol::FAMILIAR => $u->familiar
                 ? $q->visiblesParaFamiliar($u->familiar)
                 : $q->whereRaw('1 = 0'),
-            default         => $q->whereRaw('1 = 0'),
+            default => $q->whereRaw('1 = 0'),
         };
     }
 }

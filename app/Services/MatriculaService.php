@@ -22,7 +22,7 @@ class MatriculaService
             // Bloquea la fila del grupo: serializa las matrículas concurrentes
             $grupo = Grupo::whereKey($grupo->getKey())->lockForUpdate()->firstOrFail();
 
-            if (! $grupo->activo) {
+            if (!$grupo->activo) {
                 throw new GrupoNoDisponibleException;
             }
 
@@ -47,8 +47,8 @@ class MatriculaService
                 'grupo_id' => $grupo->id,
                 'pagador_id' => $pagador?->id,
                 'fecha_matricula' => now()->toDateString(),
-                'estado' => 'confirmada',
-                'estado_sincronizacion' => 'no_sincronizada',
+                'estado' => 'CONFIRMADA',
+                'estado_sincronizacion' => 'NO_SINCRONIZADA',
             ]);
         });
 

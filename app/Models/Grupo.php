@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Enum\Rol;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Rol;
 
 class Grupo extends Model
 {
@@ -20,14 +20,14 @@ class Grupo extends Model
         'profesor_id',
         'nombre',
         'capacidad',
-        'activo'
+        'activo',
     ];
 
     protected function casts(): array
     {
         return [
             'capacidad' => 'integer',
-            'activo'    => 'boolean',
+            'activo' => 'boolean',
         ];
     }
 
@@ -56,7 +56,7 @@ class Grupo extends Model
         return $this->hasMany(Sesion::class);
     }
 
-    public function franjasHorarias() 
+    public function franjasHorarias()
     {
         return $this->hasMany(FranjaHoraria::class);
     }
@@ -71,10 +71,10 @@ class Grupo extends Model
     {
         return match ($u->rol) {
             Rol::SECRETARIA => $q,
-            Rol::PROFESOR   => $u->profesor
+            Rol::PROFESOR => $u->profesor
                 ? $q->where('profesor_id', $u->profesor->id)
                 : $q->whereRaw('1 = 0'),
-            default         => $q->whereRaw('1 = 0'),
+            default => $q->whereRaw('1 = 0'),
         };
     }
 }

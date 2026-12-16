@@ -2,19 +2,17 @@
 
 namespace App\Policies;
 
+use App\Enum\Rol;
 use App\Models\Calificacion;
 use App\Models\Evaluacion;
 use App\Models\Usuario;
-use App\Rol;
 use App\Services\AccesoFamiliaService;
-use Illuminate\Auth\Access\Response;
 
 class CalificacionPolicy
 {
-
     public function __construct(private AccesoFamiliaService $acceso) {}
 
-    //El listado lo filtra Calificacion::visiblesPara()
+    // El listado lo filtra Calificacion::visiblesPara()
     public function viewAny(Usuario $user): bool
     {
         return true;
@@ -27,16 +25,16 @@ class CalificacionPolicy
 
         return match ($usuario->rol) {
             Rol::SECRETARIA => true,
-            //El profesor ve las de sus grupos, también las publicadas
-            Rol::PROFESOR   => $this->esProfesorDelGrupo($usuario, $matricula->grupo->professor_id),
+            // El profesor ve las de sus grupos, también las publicadas
+            Rol::PROFESOR => $this->esProfesorDelGrupo($usuario, $matricula->grupo->professor_id),
             // Alumnado y Familia, solo las publicadas
-            Rol::ALUMNO     => $publicada
+            Rol::ALUMNO => $publicada
                 && $usuario->alumno !== null
                 && (int) $matricula->alumno_id === (int) $usuario->alumno->id,
-            Rol::FAMILIAR   => $publicada
+            Rol::FAMILIAR => $publicada
                 && $usuario->familiar !== null
                 && $this->acceso->puedeVer($usuario->familiar, $matricula->alumno),
-            default         => false,
+            default => false,
         };
     }
 

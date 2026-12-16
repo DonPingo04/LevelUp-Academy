@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enum\Rol;
 use App\Models\Alumno;
-use App\Rol;
 use App\Services\AlumnoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

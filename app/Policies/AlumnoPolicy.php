@@ -2,10 +2,9 @@
 
 namespace App\Policies;
 
-use App\Rol;
+use App\Enum\Rol;
 use App\Models\Alumno;
 use App\Models\Usuario;
-use App\Rol as AppRol;
 use App\Services\AccesoFamiliaService;
 
 class AlumnoPolicy
@@ -23,11 +22,11 @@ class AlumnoPolicy
     {
         return match ($usuario->rol) {
             Rol::SECRETARIA => true,
-            Rol::PROFESOR   => $this->profesorImparteAlAlumno($usuario, $alumno),
-            Rol::ALUMNO     => $usuario->alumno?->id === $alumno->id,
-            Rol::FAMILIAR   => $usuario->familiar !== null
+            Rol::PROFESOR => $this->profesorImparteAlAlumno($usuario, $alumno),
+            Rol::ALUMNO => $usuario->alumno?->id === $alumno->id,
+            Rol::FAMILIAR => $usuario->familiar !== null
                                && $this->acceso->puedeVer($usuario->familiar, $alumno),
-            default         => false,
+            default => false,
         };
     }
 

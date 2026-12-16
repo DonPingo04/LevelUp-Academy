@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Rol;
+use App\Enum\Rol;
 use App\Models\Asistencia;
 use App\Models\Sesion;
 use App\Models\Usuario;
@@ -24,12 +24,12 @@ class AsistenciaPolicy
 
         return match ($usuario->rol) {
             Rol::SECRETARIA => true,
-            Rol::PROFESOR   => $this->esProfesorDelGrupo($usuario, $matricula->grupo->profesor_id),
-            Rol::ALUMNO     => $usuario->alumno !== null
+            Rol::PROFESOR => $this->esProfesorDelGrupo($usuario, $matricula->grupo->profesor_id),
+            Rol::ALUMNO => $usuario->alumno !== null
                                && (int) $matricula->alumno_id === (int) $usuario->alumno->id,
-            Rol::FAMILIAR   => $usuario->familiar !== null
+            Rol::FAMILIAR => $usuario->familiar !== null
                                && $this->acceso->puedeVer($usuario->familiar, $matricula->alumno),
-            default         => false,
+            default => false,
         };
     }
 

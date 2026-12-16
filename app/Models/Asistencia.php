@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Enum\Rol;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Builder;
-use App\Rol;
 
 class Asistencia extends Model
 {
@@ -17,7 +17,7 @@ class Asistencia extends Model
         'sesion_id',
         'matricula_id',
         'estado',
-        'observacion'
+        'observacion',
     ];
 
     public function sesion()
@@ -34,17 +34,17 @@ class Asistencia extends Model
     {
         return match ($u->rol) {
             Rol::SECRETARIA => $q,
-            Rol::PROFESOR   => $u->profesor
+            Rol::PROFESOR => $u->profesor
                 ? $q->whereHas('matricula.grupo', fn ($g) => $g->where('profesor_id', $u->profesor->id))
                 : $q->whereRaw('1 = 0'),
-            Rol::ALUMNO     => $u->alumno
+            Rol::ALUMNO => $u->alumno
                 ? $q->whereHas('matricula', fn ($m) => $m->where('alumno_id', $u->alumno->id))
                 : $q->whereRaw('1 = 0'),
             // Reutiliza la regla de edad y autorización
-            Rol::FAMILIAR   => $u->familiar
+            Rol::FAMILIAR => $u->familiar
                 ? $q->whereHas('matricula.alumno', fn ($a) => $a->visiblesParaFamiliar($u->familiar))
                 : $q->whereRaw('1 = 0'),
-            default         => $q->whereRaw('1 = 0'),
+            default => $q->whereRaw('1 = 0'),
         };
     }
 }

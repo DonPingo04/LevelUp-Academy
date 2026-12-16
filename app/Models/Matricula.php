@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Enum\Rol;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Override;
-use App\Rol;
 
 class Matricula extends Model
 {
@@ -45,7 +45,8 @@ class Matricula extends Model
         return $this->hasMany(Asistencia::class);
     }
 
-    public function scopeConfirmadas(Builder $query){
+    public function scopeConfirmadas(Builder $query)
+    {
         return $query->where('estado', 'CONFIRMADA');
     }
 
@@ -53,16 +54,16 @@ class Matricula extends Model
     {
         return match ($u->rol) {
             Rol::SECRETARIA => $q,
-            Rol::PROFESOR   => $u->profesor
+            Rol::PROFESOR => $u->profesor
                 ? $q->whereHas('grupo', fn ($g) => $g->where('profesor_id', $u->profesor->id))
                 : $q->whereRaw('1 = 0'),
-            Rol::ALUMNO     => $u->alumno
+            Rol::ALUMNO => $u->alumno
                 ? $q->where('alumno_id', $u->alumno->id)
                 : $q->whereRaw('1 = 0'),
-            Rol::FAMILIAR   => $u->familiar
+            Rol::FAMILIAR => $u->familiar
                 ? $q->whereHas('alumno', fn ($a) => $a->visiblesParaFamiliar($u->familiar))
                 : $q->whereRaw('1 = 0'),
-            default         => $q->whereRaw('1 = 0'),
+            default => $q->whereRaw('1 = 0'),
         };
     }
 }
