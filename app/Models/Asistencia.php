@@ -33,13 +33,17 @@ class Asistencia extends Model
     public function scopeVisiblesPara(Builder $q, Usuario $u): Builder
     {
         return match ($u->rol) {
-            Rol::Secretaria => $q,
-            Rol::Profesor   => $q->whereHas('matricula.grupo',
-                                fn ($g) => $g->where('profesor_id', $u->profesor?->id)),
-            Rol::Alumno     => $q->whereHas('matricula',
-                                fn ($m) => $m->where('alumno_id', $u->alumno?->id)),
-            Rol::Familiar   => $q->whereHas('matricula.alumno',
-                                fn ($a) => $a->visiblesPara($u)),   // reutiliza la regla de edad y autorización
+            Rol::SECRETARIA => $q,
+            Rol::PROFESOR   => $u->profesor
+                ? $q->whereHas('matricula.grupo', fn ($g) => $g->where('profesor_id', $u->profesor->id))
+                : $q->whereRaw('1 = 0'),
+            Rol::ALUMNO     => $u->alumno
+                ? $q->whereHas('matricula', fn ($m) => $m->where('alumno_id', $u->alumno->id))
+                : $q->whereRaw('1 = 0'),
+            // Reutiliza la regla de edad y autorización
+            Rol::FAMILIAR   => $u->familiar
+                ? $q->whereHas('matricula.alumno', fn ($a) => $a->visiblesParaFamiliar($u->familiar))
+                : $q->whereRaw('1 = 0'),
             default         => $q->whereRaw('1 = 0'),
         };
     }

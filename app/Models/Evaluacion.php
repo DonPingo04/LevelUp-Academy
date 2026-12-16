@@ -16,6 +16,14 @@ class Evaluacion extends Model
         'publicada'
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'fecha'     => 'date',
+            'publicada' => 'boolean',
+        ];
+    }
+
     public function notas()
     {
         return $this->hasMany(Calificacion::class);
@@ -26,18 +34,8 @@ class Evaluacion extends Model
         return $this->belongsTo(Grupo::class, 'grupo_id');
     }
 
-    public function scopePorGrupo($query, $grupoId)
-    {
-        return $query->where('grupo_id', $grupoId);
-    }
-
     public function scopePublicadas($query)
     {
         return $query->where('publicada', true);
-    }
-
-    public function scopeNoPublicadas($query)
-    {
-        return $query->where('publicada', false);
     }
 }

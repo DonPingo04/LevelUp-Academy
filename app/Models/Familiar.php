@@ -13,7 +13,6 @@ class Familiar extends Model
 
     protected $fillable = [
         'usuario_id',
-        'odoo_partner_id'
     ];
 
     public function usuario()
@@ -24,26 +23,12 @@ class Familiar extends Model
     public function alumnos()
     {
         return $this->belongsToMany(Alumno::class, 'alumno_familiar', 'familiar_id', 'alumno_id')
+                    ->using(AlumnoFamiliar::class)
                     ->withPivot('parentesco', 'autoriza_acceso', 'fecha_acceso');
     }
 
-    public function scopePorUsuario($query, $usuarioId)
+    public function vinculos()
     {
-        return $query->where('usuario_id', $usuarioId);
-    }
-
-    public function scopePorOdooPartner($query, $odooPartnerId)
-    {
-        return $query->where('odoo_partner_id', $odooPartnerId);
-    }
-
-    public function scopeConAlumnos($query)
-    {
-        return $query->has('alumnos');
-    }
-
-    public function scopeSinAlumnos($query)
-    {
-        return $query->doesntHave('alumnos');
+        return $this->hasMany(AlumnoFamiliar::class, 'familiar_id');
     }
 }

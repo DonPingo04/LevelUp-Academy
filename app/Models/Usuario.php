@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use App\Rol;
 
 class Usuario extends Authenticatable
 {
@@ -20,10 +21,8 @@ class Usuario extends Authenticatable
         'email',
         'telefono',
         'password',
-        'rol',
         'tipo_documento',
         'documento_identidad',
-        'activo',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -31,8 +30,9 @@ class Usuario extends Authenticatable
     protected function casts(): array
     {
         return [
-            'activo' => 'boolean',
+            'activo'   => 'boolean',
             'password' => 'hashed',
+            'rol'      => Rol::class,   // sin este cast, los match() de las Policies nunca coinciden
         ];
     }
 

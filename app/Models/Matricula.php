@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Override;
+use App\Rol;
 
 class Matricula extends Model
 {
@@ -22,6 +24,12 @@ class Matricula extends Model
         'estado_sincronizacion',
     ];
 
+    #[Override]
+    protected function casts()
+    {
+        return ['fecha_matricula' => 'date'];
+    }
+
     public function alumno()
     {
         return $this->belongsTo(Alumno::class, 'alumno_id');
@@ -37,7 +45,24 @@ class Matricula extends Model
         return $this->hasMany(Asistencia::class);
     }
 
-    public function scopeActivas(Builder $query){
-        return $query->where('estado', true);
+    public function scopeConfirmadas(Builder $query){
+        return $query->where('estado', 'CONFIRMADA');
+    }
+
+    public function scopeVisiblesPara(Builder $q, Usuario $u): Builder
+    {
+        return match ($u->rol) {
+            Rol::SECRETARIA => $q,
+            Rol::PROFESOR   => $u->profesor
+                ? $q->whereHas('grupo', fn ($g) => $g->where('profesor_id', $u->profesor->id))
+                : $q->whereRaw('1 = 0'),
+            Rol::ALUMNO     => $u->alumno
+                ? $q->where('alumno_id', $u->alumno->id)
+                : $q->whereRaw('1 = 0'),
+            Rol::FAMILIAR   => $u->familiar
+                ? $q->whereHas('alumno', fn ($a) => $a->visiblesParaFamiliar($u->familiar))
+                : $q->whereRaw('1 = 0'),
+            default         => $q->whereRaw('1 = 0'),
+        };
     }
 }

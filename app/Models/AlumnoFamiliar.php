@@ -14,6 +14,14 @@ class AlumnoFamiliar extends Model
         'fecha_autorizacion',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'autoriza_acceso'    => 'boolean',
+            'fecha_autorizacion' => 'date',
+        ];
+    }
+
     public function alumno()
     {
         return $this->belongsTo(Alumno::class, 'alumno_id');
@@ -22,16 +30,6 @@ class AlumnoFamiliar extends Model
     public function familiar()
     {
         return $this->belongsTo(Familiar::class, 'familiar_id');
-    }
-
-    public function getFechaAutorizacionAttribute($value)
-    {
-        return $value ? \Carbon\Carbon::parse($value)->format('Y-m-d') : null;
-    }
-
-    public function setFechaAutorizacionAttribute($value)
-    {
-        $this->attributes['fecha_autorizacion'] = $value ? \Carbon\Carbon::parse($value)->format('Y-m-d') : null;
     }
 
     public function scopeAutorizados($query)

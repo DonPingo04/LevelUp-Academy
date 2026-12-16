@@ -18,8 +18,22 @@ class Periodo extends Model
         'activo'
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'fecha_inicio' => 'date',
+            'fecha_fin'    => 'date',
+            'activo'       => 'boolean',
+        ];
+    }
+
     public function grupos()
     {
         return $this->hasMany(Grupo::class);
+    }
+
+    public function scopeActivos($query)
+    {
+        return $query->where('activo', true);
     }
 }

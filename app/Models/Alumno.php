@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Rol;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,52 +13,67 @@ class Alumno extends Model
 
     protected $table = 'alumnos';
 
-    protected $fillable = [
-        'usuario_id',
-        'fecha_nacimiento',
-        'odoo_partner_id',
-    ];
+    // odoo_partner_id vive en 'familiares', no aquí
+    protected $fillable = ['usuario_id', 'fecha_nacimiento'];
+
+    protected function casts(): array
+    {
+        return ['fecha_nacimiento' => 'date'];
+    }
 
     public function usuario()
     {
         return $this->belongsTo(Usuario::class, 'usuario_id');
     }
 
+    public function matriculas()
+    {
+        return $this->hasMany(Matricula::class);
+    }
+
     public function familiares()
     {
         return $this->belongsToMany(Familiar::class, 'alumno_familiar', 'alumno_id', 'familiar_id')
-            ->withPivot('parentesco', 'autoriza_acceso', 'fecha_autorizacion');
+            ->using(AlumnoFamiliar::class)
+            ->withPivot('id', 'parentesco', 'autoriza_acceso', 'fecha_autorizacion');
     }
 
-    public function scopeDeProfesor($query, $profesorId)
+    // La edad se calcula SIEMPRE en el servidor
+    public function esMayorDeEdad(): bool
     {
-        return $query->whereIn('grupo_id', function ($q) use ($profesorId) {
-            $q->select('id')
-                ->from('grupos')
-                ->where('profesor_id', $profesorId);
-        });
+        return $this->fecha_nacimiento->age >= 18;
     }
 
-    public function scopeDeFamiliar($query, $familiarId)
-    {
-        return $query->whereIn('id', function ($q) use ($familiarId) {
-            $q->select('alumno_id')
-                ->from('alumno_familiar')
-                ->where('familiar_id', $familiarId);
-        });
-    }
-
+    /** La regla de la familia: vinculado, y menor de edad o mayor con autorización. */
     public function scopeVisiblesParaFamiliar(Builder $q, Familiar $familiar): Builder
     {
         return $q
-            // 1. Está vinculado a este familiar
             ->whereHas('familiares', fn ($v) => $v->where('familiares.id', $familiar->id))
-            // 2. Es menor de edad, o es mayor y este familiar está autorizado
             ->where(function ($w) use ($familiar) {
                 $w->where('fecha_nacimiento', '>', now()->subYears(18)->toDateString())
                     ->orWhereHas('familiares', fn ($v) => $v
                         ->where('familiares.id', $familiar->id)
                         ->where('alumno_familiar.autoriza_acceso', true));
             });
+    }
+
+    /** Listado de alumnos según el rol (la Policy no filtra filas). */
+    public function scopeVisiblesPara(Builder $q, Usuario $u): Builder
+    {
+        return match ($u->rol) {
+            Rol::SECRETARIA => $q,
+            Rol::PROFESOR   => $u->profesor
+                ? $q->whereHas('matriculas', fn ($m) => $m
+                    ->where('estado', 'confirmada')
+                    ->whereHas('grupo', fn ($g) => $g->where('profesor_id', $u->profesor->id)))
+                : $q->whereRaw('1 = 0'),
+            Rol::ALUMNO     => $u->alumno
+                ? $q->where('id', $u->alumno->id)
+                : $q->whereRaw('1 = 0'),
+            Rol::FAMILIAR   => $u->familiar
+                ? $q->visiblesParaFamiliar($u->familiar)
+                : $q->whereRaw('1 = 0'),
+            default         => $q->whereRaw('1 = 0'),
+        };
     }
 }

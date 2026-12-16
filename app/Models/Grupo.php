@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use App\Rol;
 
 class Grupo extends Model
 {
@@ -14,12 +16,20 @@ class Grupo extends Model
     protected $fillable = [
         'curso_id',
         'periodo_id',
-        'nivel_id',
+        'nivel',
         'profesor_id',
         'nombre',
         'capacidad',
         'activo'
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'capacidad' => 'integer',
+            'activo'    => 'boolean',
+        ];
+    }
 
     public function profesor()
     {
@@ -54,5 +64,17 @@ class Grupo extends Model
     public function scopeDeProfesor($query, $profesorId)
     {
         return $query->where('profesor_id', $profesorId);
+    }
+
+    // Secretaría ve todos; el profesor, solo los suyos
+    public function scopeVisiblesPara(Builder $q, Usuario $u): Builder
+    {
+        return match ($u->rol) {
+            Rol::SECRETARIA => $q,
+            Rol::PROFESOR   => $u->profesor
+                ? $q->where('profesor_id', $u->profesor->id)
+                : $q->whereRaw('1 = 0'),
+            default         => $q->whereRaw('1 = 0'),
+        };
     }
 }
