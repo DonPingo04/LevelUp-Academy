@@ -2,40 +2,40 @@
 
 namespace App\Http\Resources;
 
+use App\Enum\Rol;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Gate;
 
-class MatriculaResource extends JsonResource
+class AlumnoResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $usuario      = $this->usuario;
+        $esSecretaria = $request->user()?->rol === Rol::SECRETARIA;
+        $esListado    = $request->routeIs('alumnos.index');
+
         return [
-            'id'              => $this->id,
-            'estado'          => $this->estado,
-            'fecha_matricula' => $this->fecha_matricula?->toDateString(),
+            'id'        => $this->id,
+            'nombre'    => $usuario?->nombre,
+            'apellidos' => $usuario?->apellidos,
+            'activo'    => $usuario?->activo,
+            'edad'      => $this->fecha_nacimiento?->age,       // se calcula en el servidor
 
-            'alumno' => $this->whenLoaded('alumno', fn () => [
-                'id'     => $this->alumno->id,
-                'nombre' => trim(($this->alumno->usuario?->nombre ?? '').' '.($this->alumno->usuario?->apellidos ?? '')),
+            'cursos' => $this->whenLoaded('matriculas', fn () => $this->matriculas
+                ->map(fn ($m) => $m->grupo?->curso?->nombre)->filter()->values()),
+
+            // Datos de contacto: solo secretaría (mínimo dato necesario)
+            $this->mergeWhen($esSecretaria, [
+                'username' => $usuario?->username,
+                'email'    => $usuario?->email,
+                'telefono' => $usuario?->telefono,
             ]),
 
-            'grupo' => $this->whenLoaded('grupo', fn () => [
-                'id'      => $this->grupo->id,
-                'nombre'  => $this->grupo->nombre,
-                'nivel'   => $this->grupo->nivel,
-                'curso'   => $this->grupo->curso ? ['id' => $this->grupo->curso->id, 'nombre' => $this->grupo->curso->nombre] : null,
-                'periodo' => $this->grupo->periodo?->nombre,
-            ]),
-
-            // Ampliación Odoo: solo secretaría y solo con Odoo activo.
-            // Con Odoo apagado estos campos no existen en la respuesta.
-            $this->mergeWhen(config('odoo.enabled') && Gate::allows('verFacturacion', $this->resource), [
-                'facturacion' => [
-                    'pagador_id'            => $this->pagador_id,
-                    'odoo_invoice_id'       => $this->odoo_invoice_id,
-                    'estado_sincronizacion' => $this->estado_sincronizacion,
-                ],
+            // Documento y fecha de nacimiento: solo secretaría y solo en la ficha, no en el listado
+            $this->mergeWhen($esSecretaria && ! $esListado, [
+                'fecha_nacimiento'    => $this->fecha_nacimiento?->toDateString(),
+                'tipo_documento'      => $usuario?->tipo_documento,
+                'documento_identidad' => $usuario?->documento_identidad,
             ]),
         ];
     }
