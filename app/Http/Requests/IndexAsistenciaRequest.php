@@ -9,14 +9,15 @@ class IndexAsistenciaRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // la autorización real la hace la Policy en el controlador
+        return true;   // el control de acceso lo hacen la Policy y el scope visiblesPara()
     }
 
     public function rules(): array
     {
         return [
-            'sesion_id'    => ['sometimes', 'integer', 'exists:sesiones,id'],
-            'matricula_id' => ['sometimes', 'integer', 'exists:matriculas,id'],
+            'sesion_id'    => ['sometimes', 'integer'],
+            'matricula_id' => ['sometimes', 'integer'],
+            'alumno_id'    => ['sometimes', 'integer'],
             'fecha'        => ['sometimes', 'date'],
             'estado'       => ['sometimes', Rule::in(['presente', 'falta', 'justificada', 'retraso'])],
             'page'         => ['sometimes', 'integer', 'min:1'],

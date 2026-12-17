@@ -2,138 +2,113 @@
 
 namespace App\Http\Controllers;
 
-use App\Enum\Rol;
+use App\Http\Requests\AlumnoRequest;
+use App\Http\Resources\AlumnoResource;
 use App\Models\Alumno;
+use App\Models\Familiar;
 use App\Services\AlumnoService;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class AlumnoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request): JsonResponse
+    public function __construct(private AlumnoService $service) {}
+
+    // GET /api/alumnos: cada rol recibe solo lo suyo (scope visiblesPara)
+    public function index(Request $request)
     {
-        $this->authorize('viewAny', Alumno::class);
+        Gate::authorize('viewAny', Alumno::class);
 
-        $user = $request->user();
-
-        $alumnos = match ($user->rol) {
-            Rol::SECRETARIA => Alumno::with('usuario')->get(),
-            Rol::PROFESOR => Alumno::with('usuario')->deProfesor($user->id)->get(),
-            Rol::FAMILIAR => Alumno::with('usuario')->deFamiliar($user->id)->get(),
-        };
-
-        return response()->json([
-            'success' => true,
-            'data' => $alumnos,
-        ], 200);
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request, AlumnoService $alumnoService): JsonResponse
-    {
-        $this->authorize('create', Alumno::class);
-
-        $validated = $request->validate([
-            'nombre' => 'required|string',
-            'apellidos' => 'required|string',
-            'username' => 'required|string|unique:usuarios,username',
-            'email' => 'required|email|unique:usuarios,email',
-            'telefono' => 'nullable|string',
-            'password' => 'required|string|min:8',
-            'tipo_documento' => 'required|string',
-            'documento_identidad' => 'required|string',
-            'fecha_nacimiento' => 'required|date|before:2017-01-01',
+        $f = $request->validate([
+            'nombre'    => ['sometimes', 'string', 'max:100'],
+            'apellidos' => ['sometimes', 'string', 'max:150'],
+            'activo'    => ['sometimes', 'boolean'],
         ]);
 
-        $alumno = $alumnoService->createAlumno($validated);
+        $alumnos = Alumno::visiblesPara($request->user())
+            ->with('usuario')
+            ->when($f['nombre'] ?? null, fn ($q, $v) => $q->whereHas('usuario', fn ($u) => $u->where('nombre', 'ilike', "%{$v}%")))
+            ->when($f['apellidos'] ?? null, fn ($q, $v) => $q->whereHas('usuario', fn ($u) => $u->where('apellidos', 'ilike', "%{$v}%")))
+            ->when(array_key_exists('activo', $f), fn ($q) => $q->whereHas('usuario', fn ($u) => $u->where('activo', $request->boolean('activo'))))
+            ->orderBy('id')
+            ->paginate(25);
 
-        return response()->json([
-            'success' => true,
-            'data' => $alumno,
-        ], 201);
+        return AlumnoResource::collection($alumnos);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Alumno $alumno): JsonResponse
+    // GET /api/alumnos/{alumno}
+    public function show(Alumno $alumno): AlumnoResource
     {
-        $this->authorize('view', $alumno);
+        Gate::authorize('view', $alumno);
 
-        $alumno->load('usuario');
-
-        return response()->json([
-            'success' => true,
-            'data' => $alumno,
-        ], 200);
+        return new AlumnoResource($alumno->load('usuario'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(
-        Request $request,
-        Alumno $alumno,
-        AlumnoService $alumnoService
-    ): JsonResponse {
-        $this->authorize('update', $alumno);
+    // POST /api/alumnos: crea usuario y perfil en una sola transacción
+    public function store(AlumnoRequest $request)
+    {
+        Gate::authorize('create', Alumno::class);
 
-        $usernameRule = Rule::unique('usuarios', 'username');
-        $emailRule = Rule::unique('usuarios', 'email');
+        $alumno = $this->service->crear($request->validated());
 
-        if ($alumno->usuario !== null) {
-            $usernameRule->ignore($alumno->usuario);
-            $emailRule->ignore($alumno->usuario);
-        }
+        return (new AlumnoResource($alumno))->response()->setStatusCode(201);
+    }
 
-        $validated = $request->validate([
-            'nombre' => ['sometimes', 'required', 'string'],
-            'apellidos' => ['sometimes', 'required', 'string'],
-            'username' => [
-                'sometimes',
-                'required',
-                'string',
-                $usernameRule,
-            ],
-            'email' => [
-                'sometimes',
-                'required',
-                'email',
-                $emailRule,
-            ],
-            'telefono' => ['sometimes', 'nullable', 'string'],
-            'password' => ['sometimes', 'required', 'string', 'min:8'],
-            'tipo_documento' => ['sometimes', 'required', 'string'],
-            'documento_identidad' => ['sometimes', 'required', 'string'],
-            'fecha_nacimiento' => ['sometimes', 'required', 'date', 'before:2017-01-01'],
+    // PUT /api/alumnos/{alumno}: también sirve para reactivar (activo = true)
+    public function update(AlumnoRequest $request, Alumno $alumno): AlumnoResource
+    {
+        Gate::authorize('update', $alumno);
+
+        return new AlumnoResource($this->service->actualizar($alumno, $request->validated()));
+    }
+
+    // DELETE /api/alumnos/{alumno}: baja lógica, no se borra nada
+    public function destroy(Alumno $alumno): Response
+    {
+        Gate::authorize('delete', $alumno);
+
+        $this->service->darDeBaja($alumno);
+
+        return response()->noContent();
+    }
+
+    // GET /api/alumnos/{alumno}/familiares
+    public function familiares(Alumno $alumno)
+    {
+        Gate::authorize('verFamiliares', $alumno);
+
+        $datos = $alumno->familiares()->with('usuario')->get()->map(fn (Familiar $f) => [
+            'familiar_id'        => $f->id,
+            'nombre'             => $f->usuario?->nombre,
+            'apellidos'          => $f->usuario?->apellidos,
+            'parentesco'         => $f->pivot->parentesco,
+            'autoriza_acceso'    => (bool) $f->pivot->autoriza_acceso,
+            'fecha_autorizacion' => $f->pivot->fecha_autorizacion?->toDateString(),
         ]);
 
-        $alumno = $alumnoService->updateAlumno($alumno, $validated);
-
-        return response()->json([
-            'success' => true,
-            'data' => $alumno->load('usuario'),
-        ], 200);
+        return response()->json(['data' => $datos]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Alumno $alumno, AlumnoService $alumnoService): JsonResponse
+    // PUT /api/alumnos/{alumno}/familiares/{familiar}/autorizacion
+    // Solo el propio alumno y solo si es mayor de edad (lo decide la Policy). Secretaría NO.
+    public function autorizar(Request $request, Alumno $alumno, Familiar $familiar)
     {
-        $this->authorize('delete', $alumno);
+        Gate::authorize('autorizarFamilia', $alumno);
 
-        $alumnoService->deleteAlumno($alumno);
+        $datos = $request->validate(['autoriza_acceso' => ['required', 'boolean']]);
 
-        return response()->json([
-            'success' => true,
-            'mensaje' => 'Alumno eliminado correctamente.',
+        $vinculado = $alumno->familiares()->where('familiares.id', $familiar->id)->exists();
+        abort_unless($vinculado, 404, 'Ese familiar no está vinculado al alumno.');
+
+        $alumno->familiares()->updateExistingPivot($familiar->id, [
+            'autoriza_acceso'    => $datos['autoriza_acceso'],
+            'fecha_autorizacion' => now()->toDateString(),   // rastro RGPD: fecha del último cambio
         ]);
+
+        return response()->json(['data' => [
+            'familiar_id'     => $familiar->id,
+            'autoriza_acceso' => (bool) $datos['autoriza_acceso'],
+        ]]);
     }
 }

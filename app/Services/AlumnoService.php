@@ -5,104 +5,38 @@ namespace App\Services;
 use App\Enum\Rol;
 use App\Models\Alumno;
 use App\Models\Usuario;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use LogicException;
 
 class AlumnoService
 {
-    public function getAllAlumnos(): LengthAwarePaginator
-    {
-        return Alumno::query()
-            ->with('usuario')
-            ->orderBy('id')
-            ->paginate(15);
-    }
+    private const CAMPOS_USUARIO = [
+        'nombre',
+        'apellidos',
+        'username',
+        'email',
+        'telefono',
+        'tipo_documento',
+        'documento_identidad'
+    ];
 
-    public function getAlumnoById(int $id): ?Alumno
+    // Usuario y perfil en una sola transacción. El rol lo fija el servidor, nunca un formulario.
+    public function crear(array $datos): Alumno
     {
-        return Alumno::query()
-            ->with('usuario')
-            ->find($id);
-    }
+        return DB::transaction(function () use ($datos) {
+            $usuario = new Usuario(Arr::only($datos, [...self::CAMPOS_USUARIO, 'password']));
+            $usuario->forceFill(['rol' => Rol::ALUMNO, 'activo' => true])->save();
 
-    /**
-     * @param array{
-     *     nombre: string,
-     *     apellidos: string,
-     *     username: string,
-     *     email: string,
-     *     password: string,
-     *     tipo_documento: string,
-     *     documento_identidad: string,
-     *     fecha_nacimiento: string,
-     *     telefono?: string|null
-     * } $data
-     */
-    public function createAlumno(array $data): Alumno
-    {
-        return DB::transaction(function () use ($data): Alumno {
-            $usuario = Usuario::query()->create([
-                'nombre' => $data['nombre'],
-                'apellidos' => $data['apellidos'],
-                'username' => $data['username'],
-                'email' => $data['email'],
-                'telefono' => $data['telefono'] ?? null,
-                'password' => $data['password'],
-                'rol' => Rol::ALUMNO,
-                'tipo_documento' => $data['tipo_documento'],
-                'documento_identidad' => $data['documento_identidad'],
+            $alumno = Alumno::create([
+                'usuario_id'       => $usuario->id,
+                'fecha_nacimiento' => $datos['fecha_nacimiento'],
             ]);
 
-            $alumno = $usuario->alumnos()->create([
-                'fecha_nacimiento' => $data['fecha_nacimiento'],
-            ]);
-
-            return $alumno->load('usuario');
-        });
-    }
-
-    /**
-     * @param array{
-     *     nombre?: string,
-     *     apellidos?: string,
-     *     username?: string,
-     *     email?: string,
-     *     password?: string,
-     *     tipo_documento?: string,
-     *     documento_identidad?: string,
-     *     telefono?: string|null,
-     *     fecha_nacimiento?: string
-     * } $data
-     */
-    public function updateAlumno(Alumno $alumno, array $data): Alumno
-    {
-        return DB::transaction(function () use ($alumno, $data): Alumno {
-            $alumno->load('usuario');
-
-            $usuarioFields = [
-                'nombre',
-                'apellidos',
-                'username',
-                'email',
-                'password',
-                'tipo_documento',
-                'documento_identidad',
-                'telefono',
-            ];
-            $usuarioData = array_intersect_key($data, array_flip($usuarioFields));
-
-            if ($usuarioData !== []) {
-                if ($alumno->usuario === null) {
-                    throw new LogicException('El alumno no tiene un usuario asociado.');
-                }
-
-                $alumno->usuario->update($usuarioData);
-            }
-
-            if (array_key_exists('fecha_nacimiento', $data)) {
-                $alumno->update([
-                    'fecha_nacimiento' => $data['fecha_nacimiento'],
+            if (! empty($datos['familiar_id'])) {
+                // En un mayor de edad, autoriza_acceso queda en falso hasta que él lo conceda
+                $alumno->familiares()->attach($datos['familiar_id'], [
+                    'parentesco'      => $datos['parentesco'] ?? null,
+                    'autoriza_acceso' => false,
                 ]);
             }
 
@@ -110,14 +44,28 @@ class AlumnoService
         });
     }
 
-    public function deleteAlumno(Alumno $alumno): void
+    public function actualizar(Alumno $alumno, array $datos): Alumno
     {
-        DB::transaction(function () use ($alumno): void {
-            $alumno->load('usuario');
+        return DB::transaction(function () use ($alumno, $datos) {
             $usuario = $alumno->usuario;
+            $usuario->fill(Arr::only($datos, self::CAMPOS_USUARIO));   // sin password, sin rol
 
-            $alumno->delete();
-            $usuario?->delete();
+            if (array_key_exists('activo', $datos)) {
+                $usuario->forceFill(['activo' => (bool) $datos['activo']]);
+            }
+            $usuario->save();
+
+            if (isset($datos['fecha_nacimiento'])) {
+                $alumno->update(['fecha_nacimiento' => $datos['fecha_nacimiento']]);
+            }
+
+            return $alumno->refresh()->load('usuario');
         });
+    }
+
+    // Baja lógica: se conservan matrículas, notas y asistencia
+    public function darDeBaja(Alumno $alumno): void
+    {
+        $alumno->usuario->forceFill(['activo' => false])->save();
     }
 }

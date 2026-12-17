@@ -7,25 +7,19 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class AsistenciaResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
         return [
-            'id'          => $this->id,
-            'estado'      => $this->estado,
-            'observacion' => $this->observacion,
-            'sesion'      => [
-                'id'    => $this->sesion?->id,
-                'fecha' => $this->sesion?->fecha,
-            ],
+            'id'           => $this->id,
+            'estado'       => $this->estado,
+            'observacion'  => $this->observacion,
             'matricula_id' => $this->matricula_id,
-            'alumno'      => $this->matricula?->alumno?->usuario
-                ? $this->matricula->alumno->usuario->nombre . ' ' . $this->matricula->alumno->usuario->apellidos
-                : null,
+            'fecha'        => $this->whenLoaded('sesion', fn () => $this->sesion->fecha?->toDateString() ?? $this->sesion->fecha),
+            'curso'        => $this->matricula?->grupo?->curso?->nombre,
+            'grupo'        => $this->matricula?->grupo?->nombre,
+            'alumno'       => $this->whenLoaded('matricula', fn () => trim(
+                ($this->matricula->alumno?->usuario?->nombre ?? '').' '.($this->matricula->alumno?->usuario?->apellidos ?? '')
+            )),
         ];
     }
 }

@@ -2,117 +2,52 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PerfilRequest;
+use App\Http\Resources\UsuarioResource;
 use App\Models\Usuario;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class UsuarioController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request)
+    // GET /api/usuario
+    public function me(Request $request): UsuarioResource
     {
-        $this->authorize('viewAny', Usuario::class);
-
-        $user = $request->user();
+        return new UsuarioResource($request->user());
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    // PATCH /api/usuario: solo teléfono y email. Siempre actúa sobre el usuario autenticado,
+    // nunca sobre un id recibido, así que no hace falta Policy.
+    public function actualizarPerfil(PerfilRequest $request): UsuarioResource
     {
-        $this->authorize('create', Usuario::class);
+        $usuario = $request->user();
+        $usuario->update($request->validated());
 
-        $validated = $request->validate([
-            'nombre' => 'required|string|max:255',
-            'apellidos' => 'required|string|max:255',
-            'username' => 'required|string|max:255|unique:usuarios',
-            'email' => 'required|email|unique:usuarios',
-            'telefono' => 'nullable|string|max:20',
-            'password' => 'required|string|min:8|confirmed',
-            'tipo_documento' => 'required|string|max:50',
-            'documento_identidad' => 'required|string|max:100|unique:usuarios',
-        ]);
-
-        $usuario = Usuario::create([
-            'nombre' => $validated['nombre'],
-            'apellidos' => $validated['apellidos'],
-            'username' => $validated['username'],
-            'email' => $validated['email'],
-            'telefono' => $validated['telefono'] ?? null,
-            'password' => bcrypt($validated['password']),
-            'rol' => 'alumno',
-            'tipo_documento' => $validated['tipo_documento'],
-            'documento_identidad' => $validated['documento_identidad'],
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'data' => $usuario,
-        ], 201);
+        return new UsuarioResource($usuario->refresh());
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Usuario $usuario)
+    // PATCH /api/usuario/password: pide la contraseña actual
+    public function cambiarPassword(Request $request): Response
     {
-        $this->authorize('view', $usuario);
-
-        return response()->json([
-            'success' => true,
-            'data' => $usuario,
+        $datos = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password'         => ['required', 'string', 'min:8', 'confirmed'],
         ]);
+
+        $request->user()->update(['password' => $datos['password']]);   // el cast 'hashed' lo cifra
+
+        return response()->noContent();
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Usuario $usuario)
+    // PATCH /api/usuarios/{usuario}/password: secretaría restablece la de otra persona
+    public function restablecerPassword(Request $request, Usuario $usuario): Response
     {
-        $this->authorize('update', $usuario);
+        Gate::authorize('restablecerPassword', $usuario);
 
-        $validated = $request->validate([
-            'nombre' => 'required|string|max:255',
-            'apellidos' => 'required|string|max:255',
-            'username' => 'required|string|max:255|unique:usuarios,username,'.$usuario->id,
-            'email' => 'required|email|unique:usuarios,email,'.$usuario->id,
-            'telefono' => 'nullable|string|max:20',
-            'password' => 'nullable|string|min:8|confirmed',
-            'tipo_documento' => 'required|string|max:50',
-            'documento_identidad' => 'required|string|max:100|unique:usuarios,documento_identidad,'.$usuario->id,
-        ]);
+        $datos = $request->validate(['password' => ['required', 'string', 'min:8']]);
+        $usuario->update(['password' => $datos['password']]);
 
-        $usuario->update([
-            'nombre' => $validated['nombre'],
-            'apellidos' => $validated['apellidos'],
-            'username' => $validated['username'],
-            'email' => $validated['email'],
-            'telefono' => $validated['telefono'] ?? null,
-            'password' => $validated['password'] ? bcrypt($validated['password']) : $usuario->password,
-            'tipo_documento' => $validated['tipo_documento'],
-            'documento_identidad' => $validated['documento_identidad'],
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'data' => $usuario,
-        ]);
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Usuario $usuario)
-    {
-        $this->authorize('delete', $usuario);
-
-        $usuario->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Usuario eliminado correctamente',
-        ]);
+        return response()->noContent();
     }
 }
