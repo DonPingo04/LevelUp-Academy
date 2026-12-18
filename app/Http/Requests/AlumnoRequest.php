@@ -22,17 +22,29 @@ class AlumnoRequest extends FormRequest
         return [
             'nombre'    => [$req, 'string', 'max:100'],
             'apellidos' => [$req, 'string', 'max:150'],
-            'username'  => [$req, 'string', 'max:50', 'alpha_dash',
-                            Rule::unique('usuarios', 'username')->ignore($usuarioId)],
+            'username'  => [
+                $req,
+                'string',
+                'max:50',
+                'alpha_dash',
+                Rule::unique('usuarios', 'username')->ignore($usuarioId)
+            ],
             // La contraseña solo se fija al crear; después, por sus endpoints propios
             'password'  => $esAlta ? ['required', 'string', 'min:8'] : ['prohibited'],
-            'email'     => ['nullable', 'email', 'max:255',
-                            Rule::unique('usuarios', 'email')->ignore($usuarioId)],
+            'email'     => [
+                'nullable',
+                'email',
+                'max:255',
+                Rule::unique('usuarios', 'email')->ignore($usuarioId)
+            ],
             'telefono'  => ['nullable', 'string', 'max:30'],
 
             'tipo_documento' => ['nullable', Rule::in(['DNI', 'NIE', 'PASAPORTE']), 'required_with:documento_identidad'],
             'documento_identidad' => [
-                'nullable', 'string', 'max:30', 'required_with:tipo_documento',
+                'nullable',
+                'string',
+                'max:30',
+                'required_with:tipo_documento',
                 Rule::unique('usuarios', 'documento_identidad')->ignore($usuarioId),
                 function ($atributo, $valor, $fallo) {
                     if ($valor && $this->input('tipo_documento') === 'DNI' && ! $this->dniValido($valor)) {

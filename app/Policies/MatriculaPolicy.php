@@ -3,20 +3,32 @@
 namespace App\Policies;
 
 use App\Enum\Rol;
-use App\Models\Profesor;
+use App\Models\Matricula;
 use App\Models\Usuario;
+use App\Services\AccesoFamiliaService;
 
-class ProfesorPolicy
+class MatriculaPolicy
 {
+    public function __construct(private AccesoFamiliaService $acceso) {}
+
+    // El listado lo filtra Matricula::visiblesPara()
     public function viewAny(Usuario $usuario): bool
     {
-        return $usuario->rol === Rol::SECRETARIA;
+        return true;
     }
 
-    public function view(Usuario $usuario, Profesor $profesor): bool
+    public function view(Usuario $usuario, Matricula $matricula): bool
     {
-        return $usuario->rol === Rol::SECRETARIA
-            || ($usuario->rol === Rol::PROFESOR && $usuario->profesor?->id === $profesor->id);
+        return match ($usuario->rol) {
+            Rol::SECRETARIA => true,
+            Rol::PROFESOR   => $usuario->profesor !== null
+                && (int) $matricula->grupo->profesor_id === (int) $usuario->profesor->id,
+            Rol::ALUMNO     => $usuario->alumno !== null
+                && (int) $matricula->alumno_id === (int) $usuario->alumno->id,
+            Rol::FAMILIAR   => $usuario->familiar !== null
+                && $this->acceso->puedeVer($usuario->familiar, $matricula->alumno),
+            default         => false,
+        };
     }
 
     public function create(Usuario $usuario): bool
@@ -24,13 +36,25 @@ class ProfesorPolicy
         return $usuario->rol === Rol::SECRETARIA;
     }
 
-    public function update(Usuario $usuario, Profesor $profesor): bool
+    // No hay PUT de matrículas: si hay un error, se da de baja y se vuelve a matricular
+    public function update(Usuario $usuario, Matricula $matricula): bool
+    {
+        return false;
+    }
+
+    // Baja lógica (estado = baja)
+    public function delete(Usuario $usuario, Matricula $matricula): bool
     {
         return $usuario->rol === Rol::SECRETARIA;
     }
 
-    // Baja lógica. El 409 si tiene grupos activos lo lanza el servicio, no la Policy.
-    public function delete(Usuario $usuario, Profesor $profesor): bool
+    // Campos y acciones de la ampliación de Odoo: pagador, factura y sincronización
+    public function verFacturacion(Usuario $usuario, Matricula $matricula): bool
+    {
+        return $usuario->rol === Rol::SECRETARIA;
+    }
+
+    public function sincronizar(Usuario $usuario, Matricula $matricula): bool
     {
         return $usuario->rol === Rol::SECRETARIA;
     }

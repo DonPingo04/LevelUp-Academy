@@ -7,11 +7,13 @@ use App\Models\Asistencia;
 use App\Models\Calificacion;
 use App\Models\Familiar;
 use App\Models\Matricula;
+use App\Models\Profesor;
 use App\Models\Usuario;
 use App\Policies\AlumnoPolicy;
 use App\Policies\AsistenciaPolicy;
 use App\Policies\CalificacionPolicy;
 use App\Policies\MatriculaPolicy;
+use App\Policies\ProfesorPolicy;
 use App\Policies\UsuarioPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -48,5 +50,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Calificacion::class, CalificacionPolicy::class);
         Gate::policy(Usuario::class, UsuarioPolicy::class);
         Gate::policy(Matricula::class, MatriculaPolicy::class);
+        Gate::policy(Profesor::class, ProfesorPolicy::class);
     }
 }
